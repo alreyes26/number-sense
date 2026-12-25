@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Number sense tests</title>
+<meta name="claude:search" content="A timed mental math test site for high school number sense. Pick a level (VCM level 1, VCM level 2, District, Regional or State) and it writes a new 80-question, ten-minute test that follows the UIL sequencing chart, then grades it with contest scoring and shows the answer key. A black page with dark green level cards. Also known as a number sense practice test generator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#040605;--edge:#123825;--card:#0b130f;--ink:#f1f5f2;--soft:#a5b5ab;--line:#f1f5f224;--go:#115236;--god:#08301e;--hi:#2a8a5b;--red:#ff8585;--focus:#0f3d28;--serif:"STIX Two Text","Times New Roman",Times,serif;--sans:Gabarito,"Trebuchet MS",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:#fff;font:500 17px/1.5 var(--sans);overflow-x:clip}
+h1,h2,p{margin:0}h2{font-size:26px;line-height:1.1;font-weight:800}
+button,input{font:inherit;color:inherit}
+button{min-height:46px;border:2px solid currentColor;background:none;padding:8px 20px;cursor:pointer;border-radius:12px;font-weight:700;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button.go{background:var(--go);color:#fff;border-color:var(--go);box-shadow:0 4px 0 var(--god)}
+button.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--god)}
+:focus-visible{outline:3px solid var(--hi);outline-offset:3px}
+.wrap{max-width:1200px;margin:auto;padding-inline:max(16px,4vw)}
+h1{font-size:clamp(38px,8.4vw,104px);line-height:.98;font-weight:800;letter-spacing:-.025em;padding-block:clamp(30px,5vw,68px) clamp(22px,3.4vw,44px);text-wrap:balance}
+
+
+#levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1.5vw,20px)}
+#levels label{position:relative;display:flex;flex-direction:column;background:var(--card);color:var(--ink);border-radius:6px 26px 6px 6px;padding:18px 16px 16px;min-height:212px;cursor:pointer;box-shadow:0 7px 0 var(--edge);transition:transform .16s,box-shadow .16s}
+#levels label::after{content:"";position:absolute;right:0;top:0;width:26px;height:26px;background:linear-gradient(45deg,var(--edge) 50%,var(--bg) 50%);border-radius:0 0 0 6px}
+#levels input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+#levels label:has(:checked){transform:translateY(-10px);background:var(--go);color:#fff;box-shadow:0 17px 0 var(--god)}
+#levels label:has(:checked)::after{background:linear-gradient(45deg,var(--hi) 50%,var(--bg) 50%)}
+#levels label:has(:focus-visible){outline:3px solid #fff;outline-offset:4px}
+#levels b{font-size:23px;line-height:1.1;font-weight:800;padding-right:14px}
+#levels small{font-size:15px;line-height:1.3;margin-top:6px;opacity:.82}
+#levels em{font:600 clamp(21px,2.1vw,27px)/1.25 var(--serif);margin:auto 0;padding-block:12px;white-space:nowrap}
+#levels i{font-style:normal;font-size:15px;font-weight:700}
+
+.start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,4vw,60px);padding-block:clamp(38px,4.6vw,60px) clamp(34px,5vw,64px);align-items:start}
+.start h2{font-size:clamp(28px,3.4vw,40px)}
+.start .go{width:100%;font-size:23px;min-height:64px;margin:18px 0 14px}
+.opt{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer;line-height:1.3}.opt input{appearance:none;width:26px;height:26px;border:2px solid #fff;border-radius:7px;flex:none;margin:0;cursor:pointer}.opt input:checked{background:var(--go) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l5 5 9-12'/%3E%3C/svg%3E") center/18px no-repeat;border-color:var(--hi)}
+.rules{list-style:none;margin:0;padding:0;display:grid}.rules li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:center;padding:12px 0;border-bottom:2px solid var(--edge)}.rules li:first-child{padding-top:0}.rules b{font-size:34px;line-height:1;font-weight:800;color:var(--hi);white-space:nowrap}
+.code{display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap}.code input{flex:1 1 120px;min-height:46px;padding:6px 14px;border:2px solid #ffffff8c;background:#0000;border-radius:12px;text-transform:uppercase;font-size:17px}.code input::placeholder{color:#ffffffb8}
+#cerr{color:var(--red);font-weight:700}
+
+.sheetbg{border-top:2px solid var(--edge);color:var(--ink);padding-block:clamp(30px,4vw,56px) 60px}
+#home,#result{min-height:100vh;display:flex;flex-direction:column}#home>.sheetbg,#result>.sheetbg{flex:1}
+table{width:100%;border-collapse:collapse;margin-top:16px}th,td{text-align:left;padding:10px 8px 10px 0;border-bottom:1.5px solid var(--line);font-variant-numeric:tabular-nums}th{font-size:15px;color:var(--soft);font-weight:500}td.s{font-weight:800;font-size:24px}td button{min-height:44px;padding:4px 14px;font-size:15px}td button+button{border-color:#0000;color:var(--soft);padding-inline:6px}td:last-child,th:last-child{text-align:right;padding-right:0;white-space:nowrap}
+.note{color:var(--soft);font-size:15px;max-width:68ch}
+
+#test{color:var(--ink);min-height:100vh}
+.bar{position:sticky;top:0;z-index:3;background:var(--bg);color:#fff}
+.bar .wrap{display:flex;align-items:center;gap:16px;min-height:64px}
+#clock{font-size:31px;font-weight:800;font-variant-numeric:tabular-nums;min-width:4em;white-space:nowrap;border:0;padding:0;text-align:left}
+.bar p{flex:1;font-size:16px;line-height:1.2}
+#left{height:8px;background:var(--edge)}#left i{display:block;height:100%;width:100%;background:var(--hi)}#clock small{font-size:17px;font-weight:700;margin-left:.3em}.low #clock{color:var(--red)}.low #left i{background:var(--red)}
+#paper,#marked{font:17px/1.5 var(--serif)}
+.sheet{columns:2;column-gap:clamp(28px,5vw,64px);padding-block:26px}
+.pg+.pg{border-top:2px dashed var(--line)}
+.q{break-inside:avoid;display:grid;grid-template-columns:3.1em minmax(0,1fr);padding:7px 0;line-height:1.75;scroll-margin:96px 0 330px}
+.q>b{text-align:right;padding-right:.5em;font-weight:600;white-space:nowrap}
+.q input{width:7.5em;max-width:100%;border:0;border-bottom:1.5px solid var(--ink);background:none;padding:1px 4px;border-radius:0;font-size:17px;line-height:1.5;height:32px;font-weight:600}
+.q input:focus{outline:0;background:var(--focus);box-shadow:0 2px 0 var(--ink);border-radius:5px 5px 0 0}.q input[readonly].ink{color:var(--soft)}
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.8em;line-height:1.25;margin:0 .12em}.f>span:first-child{border-bottom:1.2px solid;padding:0 .2em}.f>span+span{padding:0 .2em}
+sup,sub{font-size:.7em;line-height:0}.rt{border-top:1.2px solid;padding:0 .12em;margin-left:-.06em}.ix{font-size:.6em;vertical-align:.7em;margin-right:-.4em}
+.big{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .15em;font-size:.66em}.big i{font-style:normal;font-size:2.1em;line-height:.95}
+.mt{display:inline-grid;grid-template-columns:auto auto;gap:0 .7em;vertical-align:middle;line-height:1.3;border-inline:1.4px solid;padding:0 .4em;margin:0 .2em;text-align:center;font-size:.92em}.mt.m{border-radius:7px}
+.nb{white-space:nowrap}
+
+#pad{position:fixed;inset:auto 0 0;z-index:4;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:9px max(9px,env(safe-area-inset-right)) calc(11px + env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));user-select:none;-webkit-user-select:none}
+#pad button{min-height:50px;font-size:24px;background:var(--card);padding:0;border:0;box-shadow:0 3px 0 var(--edge)}#pad .go{background:var(--go);font-size:20px}#pad button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
+.padded{padding-bottom:276px}
+
+.res{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(22px,4vw,56px);align-items:center;padding-block:clamp(24px,3.6vw,48px)}
+.slip{background:var(--card);color:var(--ink);border-radius:6px 26px 6px 6px;padding:22px 24px;box-shadow:0 9px 0 var(--edge);text-align:center;text-wrap:balance}
+.mark{position:relative;display:inline-block;margin:26px 30px 24px}.mark svg{position:absolute;inset:-22px -38px;width:calc(100% + 76px);height:calc(100% + 44px);overflow:visible;fill:none;stroke:var(--hi);stroke-width:5;stroke-linecap:round}
+.score{font-size:clamp(80px,11vw,128px);line-height:.95;font-weight:800;font-variant-numeric:tabular-nums}
+.act{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.row{display:grid;grid-template-columns:3.6em minmax(0,1fr) 8.6em;gap:14px;align-items:center;padding:9px 0}.tr{height:22px;display:flex;background:var(--edge);border-radius:6px;overflow:hidden}.tr i{background:var(--hi)}.tr i.x{background:var(--red)}
+.row b{font-size:19px;white-space:nowrap}.row span:last-child{font-size:16px;text-align:right}
+.given{border-bottom:1.5px solid var(--ink);padding:0 .5em;font-weight:600;display:inline-block;min-width:3em;line-height:1.4}.bad .given{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.key{color:var(--red);font-weight:700}.bad>b,.skip>b{color:var(--red)}.un{color:var(--soft)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.tools h2{flex:1 1 200px}
+@media(max-width:900px){#levels{grid-template-columns:minmax(0,1fr);gap:9px}#levels label{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;padding:11px 34px 11px 16px;align-items:center;box-shadow:0 4px 0 var(--edge);border-radius:6px 22px 6px 6px}#levels label:has(:checked){transform:none;box-shadow:0 4px 0 var(--god)}#levels b{font-size:20px}#levels small{grid-row:2;margin-top:1px}#levels em{grid-area:1/2;padding:0;font-size:18px;margin:0;text-align:right}#levels i{text-align:right;grid-area:2/2}.start{padding-top:28px}}
+@media(max-width:760px){.bar .wrap{gap:10px}#clock{min-width:0;font-size:28px}#clock small{font-size:15px}.bar p{font-size:15px}#done{padding-inline:14px}.start,.res{grid-template-columns:minmax(0,1fr)}.sheet{columns:1}.hd{display:none}.row{grid-template-columns:3.6em minmax(0,1fr) 8.2em;gap:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="home">
+  <div class="wrap">
+    <h1>Number sense tests</h1>
+    <div id="levels" role="radiogroup" aria-label="Test level"></div>
+    <div class="start">
+      <div>
+        <h2 id="ctitle"></h2>
+        <button class="go" id="start">Begin test</button>
+        <label class="opt" for="o-ink"><input type="checkbox" id="o-ink">Lock each answer once I move on, like ink</label>
+        <label class="opt" for="o-hide"><input type="checkbox" id="o-hide">Hide the clock</label>
+        <form class="code" id="codef"><label for="code">Have a test code?</label><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="D-7K3QF" maxlength="12"><button>Open</button></form>
+        <p id="cerr" role="alert"></p>
+      </div>
+      <ul class="rules">
+        <li><b>10:00</b><span>80 problems, solved in your head and in order</span></li>
+        <li><b>+5</b><span>for each problem up to your last answer</span></li>
+        <li><b>−9</b><span>for each of those that is wrong or skipped</span></li>
+        <li><b>*(10)</b><span>Starred problems take an integer within 5% of the answer. All others must be exact.</span></li>
+        <li><b>3 1/2</b><span>Type mixed numbers with a space, and reduce fractions</span></li>
+      </ul>
+    </div>
+  </div>
+  <section class="sheetbg"><div class="wrap">
+    <h2>Your scores</h2>
+    <div id="hist"></div>
+    <p class="note" style="margin-top:22px">Unofficial practice. Every question is newly generated and follows the UIL problem sequencing chart, with difficulty based on past VCM and UIL tests.</p>
+  </div></section>
+</main>
+
+<main id="test" hidden>
+  <div class="bar"><div class="wrap"><button id="clock" aria-label="Time left, tap to show or hide">10:00</button><p id="prog"></p><button id="done">Hand in</button></div><div id="left"><i></i></div></div>
+  <div class="wrap" id="paper"></div>
+  <div id="pad" hidden></div>
+</main>
+
+<main id="result" hidden>
+  <div class="wrap res"><div class="slip"><p id="rname"></p><div class="mark"><p class="score" id="rscore"></p><svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M118 5C52-3 4 20 5 52s58 45 108 42 86-24 82-50S140 3 74 11"/></svg></div><p id="rcalc"></p></div>
+    <div><div id="rbars"></div><div class="act"><button class="go" id="again">New test, same level</button><button id="retake">Retake this one</button><button id="back">All levels</button></div></div></div>
+  <section class="sheetbg"><div class="wrap"><div class="tools"><h2>Marked test</h2><button id="filt" aria-pressed="false">Only wrong and skipped</button></div><div id="marked"></div></div></section>
+</main>
+
+<script>
+
+const NS = (() => {
+const VERSION = 3;
+let rnd = Math.random, h = 0, Y = 2026;
+let K = 0, K2 = 0; // UIL tests build many problems from two signature numbers and the year; 0 on VCM tests
+const seedRng = s => { let x = 1779033703; for (const c of s) { x = Math.imul(x ^ c.charCodeAt(0), 3432918353); x = x << 13 | x >>> 19; }
+  return () => { x = x + 0x6D2B79F5 | 0; let t = Math.imul(x ^ x >>> 15, 1 | x); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+const pick = a => a[ri(0, a.length - 1)];
+const flip = () => rnd() < .5;
+const shuf = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = ri(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const lcm = (a, b) => a / gcd(a, b) * b;
+const mod = (a, m) => ((a % m) + m) % m;
+const pmod = (b, e, m) => { let r = 1; b = mod(b, m); while (e--) r = r * b % m; return r; };
+const fact = n => n < 2 ? 1 : n * fact(n - 1);
+const C = (n, r) => { let v = 1; for (let i = 1; i <= r; i++) v = v * (n - r + i) / i; return Math.round(v); };
+const isP = n => { if (n < 2) return false; for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; };
+const divs = n => { const r = []; for (let i = 1; i <= n; i++) if (n % i === 0) r.push(i); return r; };
+const facs = n => { const r = []; for (let p = 2; n > 1; p++) while (n % p === 0) { r.push(p); n /= p; } return r; };
+const phi = n => { let c = 0; for (let i = 1; i <= n; i++) if (gcd(i, n) === 1) c++; return c; };
+const sqf = n => facs(n).every((p, i, a) => p !== a[i + 1]);
+const base = (n, b) => n.toString(b).toUpperCase();
+const cop = (lo, hi, m) => { for (;;) { const x = ri(lo, hi); if (gcd(x, m) === 1) return x; } };
+const roman = n => { let s = ''; for (const [v, r] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]) while (n >= v) { s += r; n -= v; } return s; };
+const poly = (k, n) => ((k - 2) * n * n - (k - 4) * n) / 2;
+const PN = { 3: 'triangular', 5: 'pentagonal', 6: 'hexagonal', 7: 'heptagonal', 8: 'octagonal', 10: 'decagonal' };
+const ORD = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
+const nth = n => n + '^{' + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th') + '}';
+
+const ans = (n, d, form) => { if (d === undefined) d = 1; const g = gcd(n, d) || 1; if (d < 0) { n = -n; d = -d; } return { k: 'r', n: n / g, d: d / g, form }; };
+const A = (n, d) => ans(n, d, 'any'), F = (n, d) => ans(n, d, 'frac'), X = (n, d) => ans(n, d, 'mixed'), D = (n, d) => ans(n, d, 'dec');
+const S = v => ({ k: 's', v: String(v) }), E = v => ({ k: '*', v });
+
+const f = (a, b) => `\\f{${a}}{${b}}`, m = (w, a, b) => `${w}${f(a, b)}`;
+const FR = '___ (fraction)', PF = '___ (proper fraction)', IF = '___ (improper fraction)', MX = '___ (mixed number)';
+const mx = (w, a, b) => [w * b + a, b];
+const neg = n => n < 0 ? '−' + -n : '' + n;
+
+const P = (cs, v = 'x') => { let s = ''; const N = cs.length - 1; cs.forEach((c, i) => { if (!c) return; const e = N - i, a = Math.abs(c);
+  s += (s ? (c < 0 ? ' − ' : ' + ') : c < 0 ? '−' : '') + (a === 1 && e ? '' : a) + (e ? v + (e > 1 ? `^{${e}}` : '') : ''); }); return s || '0'; };
+const ev = (cs, x) => cs.reduce((a, c) => a * x + c, 0);
+const PCT = [[50,3],[100,3],[200,3],[25,2],[75,2],[125,2],[175,2],[25,4],[125,4],[25,3],[250,3]];
+const rep2 = () => { let n; do n = ri(10, 98); while (n % 11 === 0); return n; };
+const rd = n => `0.${String(n).padStart(2, '0').repeat(2)}…`;
+
+const G = {
+/* ---------- 1–20 ---------- */
+add4: () => { const a = ri(300, 4000), b = pick([Y, ri(700, 5000), 797 + ri(0, 9)]); return [`${a} + ${b} = ___`, A(a + b)]; },
+sub3: () => { const a = ri(400, 990), b = ri(12, a > 500 ? 49 : 39) * 10 + 7; return [`${a} − ${b} = ___`, A(a - b)]; },
+subNeg: () => { const a = ri(12, 49) * 10 + ri(1, 9), b = +[...String(a)].reverse().join(''); const c = b > a ? b : a + ri(150, 600); return a === c ? null : [`${a} − ${c} = ___`, A(a - c)]; },
+addsub: () => { const a = pick([Y, ri(1200, 4000)]), b = ri(200, 900), c = ri(100, 900); return flip() ? [`${a} − ${b} + ${c} = ___`, A(a - b + c)] : [`${b} + ${a} + ${c} = ___`, A(a + b + c)]; },
+yearMul: () => { const k = ri(4, 9 + h * 3); return [`${Y} × ${k} = ___`, A(Y * k)]; },
+divInt: () => { const k = pick([4, 5, 6, 7, 8, 9]), q = ri(110, 480); return [`${k * q} ÷ ${k} = ___`, A(q)]; },
+divMix: () => { const k = pick([6, 7, 8, 9, 11, 12]), n = ri(300, 2900); return [`${n} ÷ ${k} = ${MX}`, X(n, k)]; },
+divChain: () => { const b = pick([2, 3, 4, 5]), c = pick([2, 3, 4]), q = ri(41, 240); return [`${b * c * q} ÷ ${b} ÷ ${c} = ___`, A(q)]; },
+decFrac: () => { const [n, d] = pick(h ? [[7,8],[3,16],[5,8],[9,16],[5,16],[7,16],[1,16],[11,16],[13,16]] : [[7,20],[7,8],[5,8],[3,8],[13,20],[9,25],[11,20],[3,16]]); return flip() || !h ? [`${n / d} = ___ (common fraction)`, F(n, d)] : [`${f(n, d)} = ___ (decimal)`, D(n, d)]; },
+pctFrac: () => { const [n, d] = pick([[5,16],[17,80],[3,16],[7,16],[17,500],[12,25],[7,80],[9,16],[21,80],[17,40]]), p = n / d * 100, w = Math.floor(p), r = Math.round((p - w) * 100), g = gcd(r, 100); return [(r && flip() ? m(w, r / g, 100 / g) : p) + `% = ${FR}`, F(n, d)]; },
+fracPct: () => { const d = pick([7, 9, 11, 12, 6, 14]), n = cop(1, d - 1, d); return [`${f(n, d)} = ___ % (mixed number)`, X(n * 100, d)]; },
+fracMul: () => { const a = cop(5, 17, 1), b = ri(3, 19), c = pick([2, 3, 4, 5]), e = pick([2, 3, 4, 5, 7]); if (gcd(a, b) > 1 || gcd(b * c, a * e) > 1 && gcd(b * c, a * e) > 7) return null; const n = b * c, d = a * e; const g = gcd(a, b) ; if (g > 1 || gcd(n, d) > 1) return null; return [`${f(a, b)} × ${f(n, d)} = ${c > e ? IF : c < e ? PF : '___'}`, c === e ? A(1) : F(c, e)]; },
+fracDiv: () => { const a = ri(5, 13), b = ri(4, 13); if (a === b || gcd(a, b) > 1) return null; const u = Math.max(a, b), v = Math.min(a, b); return [`${f(u, v)} ÷ ${f(v, u)} = ${IF}`, F(u * u, v * v)]; },
+fracAdd: () => { const b = ri(4, 13 + h * 2), d = ri(3, 13 + h * 2), a = cop(1, b - 1, b), c = cop(1, d - 1, d); if (b === d) return null; const s = flip() ? 1 : -1, n = a * d + s * c * b; if (!n || Math.abs(n) >= b * d) return null; return [`${f(a, b)} ${s > 0 ? '+' : '−'} ${f(c, d)} = ${PF}`, F(n, b * d)]; },
+recipSum: () => { const a = ri(5, 13 + h), b = a + ri(1, 5); if (gcd(a, b) > 1) return null; return [`${f(a, b)} + ${f(b, a)} = ${MX}`, X(a * a + b * b, a * b)]; },
+intDivMix: () => { const a = ri(11, 18), w = ri(2, 4), d = pick([3, 4, 5, 7]), n = cop(1, d - 1, d), [p, q] = mx(w, n, d); return [`${a} ÷ ${m(w, n, d)} = ${IF}`, F(a * q, p)]; },
+decDivMix: () => { const [t, n, d] = pick([['1.5',3,2],['2.5',5,2],['3.5',7,2],['0.75',3,4],['1.25',5,4],['4.5',9,2]]), w = ri(1, 3), [p, q] = mx(w, pick([1, 3]), 4); if (p * d === n * q) return null; return [`${t} ÷ ${m(w, p - w * 4, 4)} = ${FR}`, F(n * q, d * p)]; },
+fracInt: () => { const d = pick([7, 8, 9, 11, 6]), n = cop(2, d - 1, d), k = cop(11, 19, d); return [`${f(n, d)} × ${k} = ${MX}`, X(n * k, d)]; },
+halfMul: () => { const w = ri(11, 28), k = 2 * ri(7, 17); return [`${m(w, 1, 2)} × ${k} = ___`, A((2 * w + 1) * k, 2)]; },
+mixSub: () => { const b = pick([4, 5, 6, 8, 10, 12]), d = pick([3, 8, 9, 12, 16, 7]), w = ri(6, 14), v = ri(2, 5), a = cop(1, b - 1, b), c = cop(1, d - 1, d), s = flip() ? 1 : -1; if (b === d) return null; return [`${m(w, a, b)} ${s > 0 ? '+' : '−'} ${m(v, c, d)} = ${MX}`, X((w * b + a) * d + s * (v * d + c) * b, b * d)]; },
+decSub: () => { const a = pick([3.5, 4.25, 5.5, 6.75, 7.5, 9.25]), b = pick([1.125, 2.125, 2.375, 1.625, 3.875]); return a <= b ? null : [`${a} − ${b} = ${MX}`, X((a - b) * 8, 8)]; },
+decAdd: () => { const t = Y; return [`${(t / 100).toFixed(2)} + ${(t / 10).toFixed(1)} + ${t} = ___ (decimal)`, D(t * 111, 100)]; },
+powMix: () => { const a = ri(11, 15), b = ri(5, 9), c = ri(6, 12); const t = pick([[`${a}^{2} + ${b}^{0} − ${c}^{1}`, a * a + 1 - c], [`${a}^{0} + ${b}^{1} − ${c}^{2}`, 1 + b - c * c], [`${a}^{1} + ${b}^{2} − ${c}.5^{0}`, a + b * b - 1]]); return [`${t[0]} = ___`, A(t[1])]; },
+sq2: () => { const a = ri(16, h > 1 ? 79 : 39); return a % 10 ? [flip() ? `${a}^{2} = ___` : `${a} × ${a} = ___`, A(a * a)] : null; },
+sq5: () => { const a = ri(41, 69); return [`${a} × ${a} = ___`, A(a * a)]; },
+cube15: () => { const a = pick(h > 1 ? [12, 13, 14, 15, 16, 18, 21] : [11, 12, 15]); return [`${a}^{3} = ___`, A(a ** 3)]; },
+ooo: () => { const a = ri(11, 17), b = ri(4, 6), c = ri(3, 7), d = ri(4, 8), e = ri(2, 5), g = ri(3, 6); return h < 2 || flip() ? [`${a} × ${b} − ${c} × ${d} + ${e} × ${g} = ___`, A(a * b - c * d + e * g)] : [`${a * d} ÷ ${d} × ${b} − (${c} + ${g}) × ${e} = ___`, A(a * b - (c + g) * e)]; },
+ooo2: () => { const s = ri(3, 5) * 4; return [`${s + 4} − ${s} ÷ 4 + ${s - 4} × ${ri(2, 3)}`].map(q => { const k = +q.slice(-1); return [q + ' = ___', A(s + 4 - s / 4 + (s - 4) * k)]; })[0]; },
+dist: () => { const c = ri(11, 34), t = pick([20, 30, 40, 80, 90, 100, 36, 44]), a = ri(12, t + 20); if (a === t) return null; return a < t ? [`${a} × ${c} + ${t - a} × ${c} = ___`, A(t * c)] : [`${a} × ${c} − ${a - t} × ${c} = ___`, A(t * c)]; },
+distSq: () => { const b = ri(2, 6) * 10 + 2, t = pick([80, 90, 100, 60, 70]); return t - b < 15 ? null : [`${t - b} × ${b} + ${b}^{2} = ___`, A(t * b)]; },
+near2k: () => { const k = ri(12, 27), d = ri(2, 9), b = pick([1000, 2000, 3000]) - d; return [`${b} × ${k} + ${d} × ${k} = ___`, A((b + d) * k)]; },
+m25: () => { const n = h > 1 ? ri(101, 899) : 4 * ri(24, 190); return n % 10 ? [`25 × ${n} = ___`, A(25 * n)] : null; },
+mTen: () => { const t = ri(3, 9), a = pick([1, 2, 3, 4]); return [`${t * 10 + a} × ${t * 10 + 10 - a} = ___`, A((t * 10 + a) * (t * 10 + 10 - a))]; },
+mCross: () => { const t = ri(1, 4), u = ri(3, 8); return [`${t * 10 + u} × ${100 - t * 10 + u} = ___`, A((t * 10 + u) * (100 - t * 10 + u))]; },
+mPM: () => { const c = pick([20, 30, 40, 50, 60, 70, 80, 90]), d = ri(1, 4); return [`${c + d} × ${c - d} = ___`, A(c * c - d * d)]; },
+mRev: () => { const a = ri(1, 7), b = ri(a + 1, 9), x = a * 10 + b, y = b * 10 + a; return [`${x} × ${y} = ___`, A(x * y)]; },
+m2: () => { const a = ri(13, 49 + h * 14), b = ri(12, 48 + h * 14); return a % 10 && b % 10 && a !== b ? [`${a} × ${b} = ___`, A(a * b)] : null; },
+m45: () => { const a = pick([15, 25, 35, 45]), b = 2 * ri(12, 48); return b % 10 ? [`${a} × ${b} = ___`, A(a * b)] : null; },
+m15: () => { const n = ri(12, 48) * (h > 1 ? 10 : 1) + ri(2, 8); return [`15 × ${n} = ___`, A(15 * n)]; },
+m225: () => { const a = pick([15, 25, 35]), b = pick([125, 225, 325]); return [`${a} × ${b} = ___`, A(a * b)]; },
+m50: () => { const n = ri(21, 97); return [`${n} × 50 = ___`, A(50 * n)]; },
+m95: () => { const n = ri(13, 36), k = pick([94, 95, 96, 97, 98]); return [`${n} × ${k} = ___`, A(n * k)]; },
+lcm2: () => { const g = pick([5, 6, 7, 8, 12, 14, 15, 17]), a = ri(2, 7), b = ri(2, 9); return a < b && gcd(a, b) === 1 ? [`The LCM of ${a * g} and ${b * g} is ___`, A(a * b * g)] : null; },
+gcd2: () => { const g = pick(h > 1 ? [6, 13, 14, 17, 18, 19] : [4, 6, 8, 12, 14, 15]), a = ri(2, 6), b = ri(3, 8); return a < b && gcd(a, b) === 1 ? [`The GCD of ${a * g} and ${b * g} is ___`, A(g)] : null; },
+lcm3: () => { const s = shuf([12, 15, 18, 20, 24, 25, 30, 36, 45]).slice(0, 3).sort((a, b) => a - b), l = lcm(lcm(s[0], s[1]), s[2]); return l > 400 ? null : [`The LCM of ${s[0]}, ${s[1]}, and ${s[2]} is ___`, A(l)]; },
+gcd3: () => { const g = pick([4, 6, 7, 8, 9, 13]), s = shuf([2, 3, 4, 5, 7, 9]).slice(0, 3).map(x => x * g), v = gcd(gcd(s[0], s[1]), s[2]); return [`The GCD of ${s[0]}, ${s[1]}, and ${s[2]} is ___`, A(v)]; },
+pctNice: () => { const [n, d] = pick(PCT), k = 8 * ri(4, 24) * (d === 3 ? 3 : 1), w = Math.floor(n / d); return k * n % (100 * d) || k > 400 ? null : [`${m(w, n % d, d)}% of ${k} is ___`, A(k * n, 100 * d)]; },
+pctOf: () => { const p = pick([125, 175, 225, 325, 375, 525]), n = pick([80, 120, 160, 240, 400, 800]); return [`${p}% of ${n} is ___`, A(p * n, 100)]; },
+pctEq: () => { const q = ri(6, 16), k = ri(2, 4), n = ri(12, 48); return [`${q * k}% of ${n} is ${q}% of ___`, A(n * k)]; },
+pctIs: () => { const [a, b] = pick([[12, 8], [10, 8], [9, 180], [21, 105], [18, 12], [7, 40], [27, 36], [45, 36], [14, 280], [33, 24]]), k = ri(1, 3); return [`${a * k} is what % of ${b * k}? ___ %`, A(a * 100, b)]; },
+pctPlus: () => { const a = ri(3, 12) * 10, p = pick([25, 20, 40, 60, 75]), b = 4 * ri(5, 25), s = flip() ? 1 : -1; return [`${a} ${s > 0 ? '+' : '−'} ${p}% of ${b} = ___`, A(a * 100 + s * p * b, 100)]; },
+pctMore: () => { const a = ri(4, 12), b = a + ri(1, 5), t = ri(1, 3); return [`${b * t} is what percent more than ${a * t}? ___ %`, A((b - a) * 100, a)]; },
+sumN: () => { const n = ri(18, 60); return [`1 + 2 + 3 + … + ${n} = ___`, A(n * (n + 1) / 2)]; },
+sumOdd: () => { const n = ri(12, 50); return [`1 + 3 + 5 + … + ${2 * n - 1} = ___`, A(n * n)]; },
+sumEven: () => { const n = ri(12, 40); return [`2 + 4 + 6 + … + ${2 * n} = ___`, A(n * (n + 1))]; },
+sumAP: () => { const d = pick([3, 4, 5, 6, 7, 15]), a = ri(1, 25), n = ri(7, h > 2 ? 20 : 12); return d === a && 0 ? null : [`${a} + ${a + d} + ${a + 2 * d} + … + ${a + (n - 1) * d} = ___`, A(n * (2 * a + (n - 1) * d), 2)]; },
+sum5: () => { const a = ri(210, 860); return [`${[0, 1, 2, 3, 4].map(i => a + i).join(' + ')} = ___`, A(5 * a + 10)]; },
+serDiv: () => { const n = ri(7, 13), k = ri(3, 5); return [`(1 + 3 + 5 + … + ${2 * n - 1}) ÷ (${[1, 3, 5, 7, 9].slice(0, k).join(' + ')}) = ${MX}`, X(n * n, k * k)]; },
+meanF: () => { const c = ri(4, 6), a = Array.from({ length: c }, () => ri(8, 39)), s = a.reduce((x, y) => x + y); return s % c && h < 2 ? null : [`The arithmetic mean of ${a.slice(0, -1).join(', ')}, and ${a[c - 1]} is ___`, A(s, c)]; },
+meanK: () => { const a = [ri(5, 30), ri(8, 35), ri(10, 40)], M = ri(16, 38), k = 4 * M - a[0] - a[1] - a[2]; return k < 5 ? null : [`The mean of ${a.join(', ')}, and k is ${M}. Find k. ___`, A(k)]; },
+rangeMode: () => { const mo = ri(1, 5), o = shuf([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(x => x !== mo)).slice(0, 5), a = shuf([mo, mo, mo, ...o]), r = Math.max(...a) - Math.min(...a); return [`The range minus the mode of {${a.join(', ')}} is ___`, A(r - mo)]; },
+remD: () => { const d = pick([3, 4, 6, 8, 9, 11]), n = ri(1200, h > 1 ? 99999 : 9900); return [`${n} ÷ ${d} has a remainder of ___`, A(n % d)]; },
+remEx: () => { const d = pick([4, 5, 6, 7, 8, 9]), a = ri(12, 60), b = ri(11, 40), c = ri(6, 30), s = flip() ? 1 : -1; return [`(${a} × ${b} ${s > 0 ? '+' : '−'} ${c}) ÷ ${d} has a remainder of ___`, A(mod(a * b + s * c, d))]; },
+remBr: () => { const d = pick([4, 5, 7, 9, 11, 13]), a = ri(21, 49), c = ri(11, 12); return [`[${a} + 21 × 22 − ${c}^{2}] ÷ ${d} has a remainder of ___`, A(mod(a + 462 - c * c, d))]; },
+primeDivL: () => { const n = pick([170, 190, 231, 246, 285, 154, 230, 266, 345, 24 * 13, 372, 385, 429, 455]); return [`The largest prime divisor of ${n} is ___`, A(facs(n).pop())]; },
+primeDivS: () => { const n = pick([84, 90, 126, 140, 150, 198, 210, 220, 234, 260, 315, 330, 306]), u = [...new Set(facs(n))]; return flip() ? [`The sum of the distinct prime divisors of ${n} is ___`, A(u.reduce((a, b) => a + b))] : [`The product of the distinct prime divisors of ${n} is ___`, A(u.reduce((a, b) => a * b))]; },
+primeDivN: () => { const n = pick([208, 420, 2016, 390, 546, 1155, 1000, 684, 330, 630, 2310]); return [`${n} is divisible by ___ distinct positive prime integers`, A(new Set(facs(n)).size)]; },
+primeNext: () => { const n = ri(80, 150), up = flip(); let p = n; do p += up ? 1 : -1; while (!isP(p)); return [`The ${up ? 'smallest prime number greater' : 'largest prime number less'} than ${n} is ___`, A(p)]; },
+primeSum: () => { const a = pick([10, 20, 30, 40, 60, 70, 80]), b = a + 10, s = []; for (let i = a; i < b; i++) if (isP(i)) s.push(i); return [`The sum of the prime numbers between ${a} and ${b} is ___`, A(s.reduce((x, y) => x + y))]; },
+eggs: () => { const a = pick([6, 8, 9, 12]), u = pick([3, 3.5, 4, 4.5, 2.25, 2.5]), b = ri(4, 15); return a === b ? null : [`If ${a} dozen eggs cost $${(a * u).toFixed(2)}, then ${b} dozen eggs cost $ ___`, A(b * u * 100, 100)]; },
+price: () => { const o = pick([4, 6, 10, 12]), c = pick([12, 15, 16, 18, 24, 35]); return [`If ${o} oz. of candy costs $${(o * c / 100).toFixed(2)}, then one pound of candy costs $ ___`, A(16 * c, 100)]; },
+save: () => { const e = pick([1.25, 1.5, 1.75, 0.9, 2.15]), k = pick([3, 6, 12]), sv = pick([.45, .75, 1.3, 2.25, .6]); return [`Bagels cost $${e.toFixed(2)} each or $${(k * e - sv).toFixed(2)} for a pack of ${k}. Buying the pack instead of ${k} singles saves $ ___`, A(Math.round(sv * 100), 100)]; },
+tax: () => { const p = pick([6, 6.5, 7, 8, 8.25]), n = pick([20, 24, 40, 60, 80, 120, 320]); return [`The sales tax on $${n}.00 at ${p}% is $ ___`, A(p * n * 100, 10000)]; },
+interest: () => { const P0 = pick([300, 400, 450, 500, 600, 800, 1500]), r = pick([3, 4, 5, 6, 7, 8]), mo = pick([6, 9, 18, 24, 30]); return [`The simple interest on $${P0} at ${r}% for ${mo} months is $ ___`, A(P0 * r * mo, 1200)]; },
+romanA: () => { const n = ri(h > 1 ? 1100 : 340, h > 1 ? 2990 : 1700); return [`${roman(n)} = ___ (Arabic numeral)`, A(n)]; },
+romanOp: () => { const a = ri(1100, 2100), b = ri(210, 950), s = flip() ? 1 : -1; return [`${roman(a)} ${s > 0 ? '+' : '−'} ${roman(b)} = ___ (Arabic numeral)`, A(a + s * b)]; },
+cmp: () => { const b = ri(7, 13), a = cop(3, b - 1, b), d = ri(14, 39), c = Math.round(a / b * d) , w = pick(['smaller', 'larger']); if (gcd(c, d) > 1 || a * d === b * c || Math.abs(a / b - c / d) > .035 || c / d >= 1) return null; const lt = (a * d < b * c) === (w === 'smaller'); return [`Which is ${w}, ${f(a, b)} or ${f(c, d)}? ___`, F(...(lt ? [a, b] : [c, d]))]; },
+cmpDec: () => { const b = pick([7, 9, 11, 12, 13]), a = cop(2, b - 1, b), x = Math.round(a / b * 100), w = pick(['smaller', 'larger']), lt = (a * 100 < x * b) === (w === 'smaller'); return x % 10 ? [`Which is ${w}, ${f(a, b)} or 0.${String(x).padStart(2, '0')}? ___`, lt ? F(a, b) : A(x, 100)] : null; },
+recip: () => { const x = pick([1.125, 2.9, 3.1, 0.24, 3.5, 2.25, 1.75, 0.35, 4.2, 1.6]), g = flip(); return [`The ${g ? 'negative reciprocal' : 'multiplicative inverse'} of ${x} is ___`, A((g ? -1 : 1) * 1000, Math.round(x * 1000))]; },
+unitLen: () => { const t = pick([() => { const w = ri(4, 12), n = pick([1, 3]); return [`${m(w, n, 4)} feet = ___ inches`, A(12 * w + 3 * n)]; }, () => { const n = ri(3, 9); return [`${n} square feet = ___ square inches`, A(144 * n)]; }, () => { const n = ri(3, 14); return [`${n} square yards = ___ square feet`, A(9 * n)]; }, () => { const n = ri(2, 9); return [`${n} m^{2} = ___ cm^{2}`, A(10000 * n)]; }, () => { const n = ri(3, 12); return [`${n} gallons = ___ in^{3}`, A(231 * n)]; }]); return t(); },
+unitVol: () => { const t = pick([() => { const n = ri(3, 11); return [`${n} pecks = ___ quarts`, A(8 * n)]; }, () => { const n = 4 * ri(5, 24); return [`1 gram = 0.04 oz, and ${n} oz = ___ grams`, A(25 * n)]; }, () => { const n = ri(17, 60); return [`${n} pecks = ___ bushels`, A(n, 4)]; }, () => { const n = ri(4, 13); return [`${n} gallons = ___ fluid ounces`, A(128 * n)]; }, () => { const n = pick([3, 5, 6, 7, 9]); return [`${m(n, 1, 2)} minutes = ___ seconds`, A(60 * n + 30)]; }]); return t(); },
+unitHard: () => { const t = pick([() => { const w = ri(1, 6), [n, d] = pick([[1, 2], [1, 3], [2, 3], [1, 4]]); return [`1 fathom = 6 feet, so ${m(w, n, d)} fathoms = ___ inches`, A(72 * (w * d + n), d)]; }, () => { const p = pick([12.5, 37.5, 62.5, 6.25]); return [`${p}% of a mile is ___ yards`, A(p * 1760 * 100, 10000)]; }, () => { const n = pick([44, 66, 88, 110, 132, 220, 440]); return [`${n} feet per second = ___ miles per hour`, A(n * 15, 22)]; }, () => { const a = ri(3, 5), b = pick([1, 2, 3]), c = pick([4, 5, 6]), T = 8 * a + 2 * b; return T % c ? null : [`${a} gallons ${b} quarts is divided equally into ${c} containers. Each holds ___ pints`, A(T, c)]; }]); return t(); },
+temp: () => { const c = 5 * ri(-6, 21); return flip() ? [`${neg(c)}° C = ___ ° F`, A(c * 9 / 5 + 32)] : [`${neg(c * 9 / 5 + 32)}° F = ___ ° C`, A(c)]; },
+mstep: () => { const a = ri(3, 9), b = ri(12, 39), c = ri(100, 600); return [`${Y} − ${c} + ${b} × ${a} = ___`, A(Y - c + a * b)]; },
+/* ---------- 21–40 ---------- */
+expX: () => { const b = ri(3, 13), v = ri(4, h > 1 ? 12 : 9), k = pick(h > 1 ? [2, 3] : [2, 3]); return b === v ? null : [`If ${b}^{x} = ${v}, then ${b}^{${k}x} = ___`, A(v ** k)]; },
+expAdd: () => { const b = ri(3, 8), k = pick([1, 2]), v = b ** k * ri(2, 9); return flip() ? [`If ${b}^{(x+${k})} = ${v}, then ${b}^{x} = ___`, A(v, b ** k)] : [`If ${b}^{x} = ${v}, then ${b}^{(x+${k})} = ___`, A(v * b ** k)]; },
+negPow: () => { const b = pick([2, 3, 4, 5, 6]); return [`${b}^{−1} + ${b}^{−2} + ${b}^{−3} = ${FR}`, F(b * b + b + 1, b ** 3)]; },
+d11: () => { const q = ri(h > 1 ? 123 : 47, h > 1 ? 899 : 199); return [`${11 * q} ÷ 11 = ___`, A(q)]; },
+d101: () => { const q = ri(213, 878); return [`${101 * q} ÷ 101 = ___`, A(q)]; },
+m101: () => { const q = ri(123, 878), k = pick([101, 1001]); return [`${q} × ${k} = ___`, A(k * q)]; },
+m111: () => { const q = ri(h ? 213 : 113, h ? 889 : 498); return [`${q} × 111 = ___`, A(111 * q)]; },
+m1111: () => { const q = ri(23, 98); return [`${q} × 1111 = ___`, A(1111 * q)]; },
+m13: () => { const n = ri(h > 2 ? 1213 : 213, h > 2 ? 5200 : 989), k = ri(12, 17); return [`${n} × ${k} = ___`, A(n * k)]; },
+yr17: () => { const k = ri(12, 25); return [`${Y} × ${k} = ___`, A(Y * k)]; },
+lin: () => { const x = ri(-9, 15), a = ri(3, 9), b = ri(11, 40); return [`Find x if ${b} − ${a}x = ${neg(b - a * x)}. ___`, A(x)]; },
+linK: () => { const a = ri(11, 19), b = ri(3, 15), c = ri(20, 60); return [`If ${a}x + ${b} = ${c}, then ${a}x − ${b} = ___`, A(c - 2 * b)]; },
+prop: () => { const a = ri(3, 9), b = ri(5, 13), c = ri(2, 7), d = ri(4, 11); return gcd(a, b) > 1 ? null : [`If ${f(a, b)} = ${f(c + 'x', d)}, then x = ___`, A(a * d, b * c)]; },
+sq9: () => { const a = pick([3, 4, 5, 6, 7, 8]), x = ri(6, 16); return [`If x = ${x}, then x^{4} − ${2 * a * a}x^{2} + ${a ** 4} = ___`, A((x * x - a * a) ** 2)]; },
+perfQ: () => { const a = pick([1, 2, 3, 4, 5]), b = ri(2, 9), s = flip() ? 1 : -1, x = ri(7, h > 1 ? 25 : 14); return [`If f(x) = ${P([a * a, 2 * s * a * b, b * b])}, then f(${x}) = ___`, A((a * x + s * b) ** 2)]; },
+fsum: () => { const a = ri(2, 6), b = ri(-4, 5), n = ri(4, 5); let s = 0; const t = []; for (let i = 1; i <= n; i++) { s += a * i + b; t.push(`f(${i})`); } return [`Let f(x) = ${P([a, b])}. Find ${t.join(' + ')}. ___`, A(s)]; },
+baseTo10: () => { const b = pick(h > 1 ? [6, 7, 8, 9, 11, 12] : [4, 5, 6, 7, 8, 9]), n = ri(b * b, b * b * Math.min(b, 6) - 1); return [`${base(n, b)}_{${b}} = ___ _{10}`, A(n)]; },
+baseFrom10: () => { const b = pick([4, 5, 6, 7, 8, 9]), n = K && flip() ? K : ri(h > 1 ? 180 : 32, h > 1 ? 620 : 120); return [`${n}_{10} = ___ _{${b}}`, S(base(n, b))]; },
+baseAB: () => { const [a, b] = pick([[2, 4], [2, 8], [8, 2], [4, 2], [4, 8], [8, 4], [9, 3], [3, 9]]), n = ri(h > 1 ? 160 : 40, h > 2 ? 900 : 480); return [`${base(n, a)}_{${a}} = ___ _{${b}}`, S(base(n, b))]; },
+comp: () => { const w = ri(5, h > 1 ? 12 : 14), d = pick([5, 7, 8, 9, 10, 11, 12, 13]), a = cop(1, d - 1, d); return a * 2 === d ? null : [`${m(w, a, d)} × ${m(w, d - a, d)} = ${MX}`, X((w * d + a) * (w * d + d - a), d * d)]; },
+sameF: () => { const d = pick([5, 6, 7, 8, 9, 11]), a = cop(1, d - 1, d), w = ri(4, 15), v = w + ri(1, 5); if (h < 2 && (w + v) * a % d) return null; return [`${m(w, a, d)} × ${m(v, a, d)} = ${MX}`, X((w * d + a) * (v * d + a), d * d)]; },
+mixSq: () => { const d = pick([3, 4, 5, 7, 9, 11]), a = cop(1, d - 1, d), w = ri(5, 12); return [`(${m(w, a, d)})^{2} = ${MX}`, X((w * d + a) ** 2, d * d)]; },
+mixGen: () => { const b = pick([3, 4, 5, 6]), d = pick([4, 5, 7, 8]), w = ri(5, 11), v = ri(3, 10), a = cop(1, b - 1, b), c = cop(1, d - 1, d); return gcd(b, d) > 1 ? null : [`${m(w, a, b)} × ${m(v, c, d)} = ${MX}`, X((w * b + a) * (v * d + c), b * d)]; },
+quadRoot: () => { const a = ri(1, 3), c = ri(2, 4 + h), p = ri(1, 5), q = ri(1, 5) * (flip() ? 1 : -1); if (gcd(a, p) > 1 || gcd(c, q) > 1 || a * q === c * -p * -1 && 0) return null; const cs = [a * c, a * q + c * p, p * q], r1 = -p / a, r2 = -q / c; if (r1 === r2) return null; const w = pick(['smaller', 'larger']), t = (r1 < r2) === (w === 'smaller') ? [-p, a] : [-q, c]; return [`The ${w} root of ${P(cs)} = 0 is ___`, A(...t)]; },
+sqEq: () => { const a = ri(2, 5), b = cop(1, 9, 1), k = ri(1, 7); const w = pick(['smaller', 'larger']), s = w === 'smaller' ? -k : k; return [`The ${w} root of (${a}x − ${b})^{2} = ${k * k} is ___`, A(b + s, a)]; },
+disc0: () => { const a = ri(1, 5), b = ri(2, 9); return [`If ${a * a === 1 ? '' : a * a}x^{2} + ${2 * a * b}x + k = 0 has two equal roots, then k = ___`, A(b * b)]; },
+discr: () => { const a = ri(1, 4), b = ri(3, 9) * (flip() ? 1 : -1), c = ri(1, 6) * (flip() ? 1 : -1); return [`The discriminant of ${P([a, b, c])} = 0 is ___`, A(b * b - 4 * a * c)]; },
+ndiv: () => { const n = pick(h > 1 ? [108, 120, 144, 180, 196, 200, 216, 225, 343, 625, 2401, 512, 360] : [30, 36, 42, 45, 48, 54, 56, 60, 72, 80, 84, 96, 100]); return [`${n} has ___ positive integral divisors`, A(divs(n).length)]; },
+sdiv: () => { const n = pick(h > 1 ? [36, 48, 60, 72, 96, 100, 108, 120] : [14, 18, 20, 24, 28, 30, 32, 45, 50]); return [`The sum of the positive integral divisors of ${n} is ___`, A(divs(n).reduce((a, b) => a + b))]; },
+odiv: () => { const n = pick([30, 45, 54, 60, 84, 90, 96, 126]), w = pick(['odd', 'even', 'composite', 'prime']), t = { odd: x => x % 2, even: x => x % 2 === 0, prime: isP, composite: x => x > 1 && !isP(x) }[w]; return [`How many positive integral divisors of ${n} are ${w}? ___`, A(divs(n).filter(t).length)]; },
+rdiv: () => { const n = pick([12, 18, 20, 24, 28, 30, 36]); return [`The sum of the reciprocals of the positive divisors of ${n} is ___`, A(divs(n).reduce((a, b) => a + b), n)]; },
+cube1: () => { const n = ri(6, 24); return [`(${n}^{3} − 1) ÷ (${n} − 1) = ___`, A(n * n + n + 1)]; },
+consec: () => { const n = pick([4, 6, 8, 10]), a = ri(8, 60), s = n * (2 * a + n - 1) / 2; return [`The sum of ${n} consecutive integers is ${s}. The sum of the greatest and least integers is ___`, A(2 * a + n - 1)]; },
+sys: () => { const y = ri(2, 9), x = ri(2, 9), k = pick([2, 3]), t = k * x; return flip() ? [`If x + y = ${x + t} and y = ${k}x, then y^{2} = ___`, A(t * t)] : [`If x + ${k + 1}y = ${x + (k + 1) * k * x} and y = ${k}x, then xy = ___`, A(x * t)]; },
+sys2: () => { const x = ri(-6, 9), y = ri(-6, 9), a = ri(2, 5), b = ri(2, 5), c = ri(1, 4), d = -ri(2, 5), den = ri(1, h > 1 ? 3 : 1); const e1 = a * x + b * y, e2 = c * x + d * y; if (e1 % den || e2 % den) return null; return [`If ${P([a, 0])} + ${b}y = ${neg(e1 / den)} and ${P([c, 0])} − ${-d}y = ${neg(e2 / den)}, then ${flip() ? 'x' : 'y'} = ___`].map(q => [q, A(q.includes('then x') ? x : y, den)])[0]; },
+dsq: () => { const s = ri(4, 12), d = pick([.8, 1.6, 2.5, 1.2, 3, 1.5]), t = Math.round(s * d * 10); return [`If x + y = ${s} and x^{2} − y^{2} = ${t / 10}, then x − y = ___`, A(Math.round(d * 10), 10)]; },
+sumProd: () => { const a = ri(2, 12), b = ri(3, 15); return a >= b ? null : [`The sum of two numbers is ${a + b} and their product is ${a * b}. Their positive difference is ___`, A(b - a)]; },
+rootsSq: () => { const a = pick([[125, 5], [216, 6], [343, 7], [512, 8], [729, 9], [1331, 11]]), b = pick([144, 169, 196, 225, 256]); return [`(\\c{${a[0]}} + \\r{${b}})^{2} = ___`, A((a[1] + Math.sqrt(b)) ** 2)]; },
+sqrtE: () => { const n = ri(h > 1 ? 41 : 21, h > 1 ? 98 : 48); return [`\\r{${n * n}} = ___`, A(n)]; },
+cbrtE: () => { const n = ri(12, h > 1 ? 58 : 24); return [`\\c{${n ** 3}} = ___`, A(n)]; },
+coef: () => { const a = ri(2, 6), b = ri(1, 9) * (flip() ? 1 : -1), n = pick(h > 0 ? [2, 3, 4] : [3, 4]), L = 'abcde'.slice(0, n + 1).split(''), alt = flip(), rhs = L.map((c, i) => c + (n - i ? 'x' + (n - i > 1 ? `^{${n - i}}` : '') : '')).join(' + '); const lhs = L.join(alt ? '~' : ' + ').replace(/~/g, () => '~').split('~').reduce((s, c, i) => i ? s + (i % 2 ? ' − ' : ' + ') + c : c, ''); if (alt && a === b || !alt && a === -b) return null; const v = (alt ? (-a + b) ** n * (n % 2 ? -1 : 1) : (a + b) ** n); return [`If (${P([a, b])})^{${n}} = ${rhs}, then ${lhs} = ___`, A(v)]; },
+rem2: () => { const d = pick([7, 9, 11, 13]), a = ri(2, d - 1), b = ri(2, d - 1), k = pick([2, 3, 5, 8]); return [`If ${f('a', d)} has a remainder of ${a} and ${f('b', d)} has a remainder of ${b}, then ${f(k + 'ab', d)} has a remainder of ___`, A(k * a * b % d)]; },
+remN: () => { const d = pick([7, 8, 9, 11, 12]), r = ri(2, d - 1), k = ri(3, 7); return [`If N ÷ ${d} has a remainder of ${r}, then ${k}N ÷ ${d} has a remainder of ___`, A(k * r % d)]; },
+triSeq: () => { const i = ri(4, 7), t = n => n * (n + 1) / 2; return [`Given 1, 3, 6, …, ${t(i - 1)}, p, q, ${t(i + 2)}, r, …, then p + q + r = ___`, A(t(i) + t(i + 1) + t(i + 3))]; },
+seqK: () => { const a = ri(1, 9), d = ri(1, 6), e = ri(1, 4), s = [a]; for (let i = 0; i < 6; i++) s.push(s[i] + d + i * e); const j = ri(3, 5); return [`Find k: ${s.map((x, i) => i === j ? 'k' : x).join(', ')}, …  k = ___`, A(s[j])]; },
+seqPQ: () => { const a = ri(1, 6), b = ri(2, 9), s = [a, b]; for (let i = 0; i < 7; i++) s.push(s[i] + s[i + 1]); return [`Given ${s.map((x, i) => i === 4 ? 'p' : i === 7 ? 'q' : x).join(', ')}, …, then p + q = ___`, A(s[4] + s[7])]; },
+fib: () => { const a = ri(1, 9), b = ri(2, 12), n = ri(8, 10), s = [a, b]; while (s.length < n) s.push(s.at(-1) + s.at(-2)); return [`${s.join(' + ')} = ___`, A(s.reduce((x, y) => x + y))]; },
+venn: () => { const a = ri(12, 30), b = ri(12, 30), c = ri(4, 11); return [`If ${a} people have orange juice, ${b} have grape juice, and ${c} have both, then how many people have juice? ___`, A(a + b - c)]; },
+setN: () => { const w = shuf(['slope', 'line', 'ride', 'bikes', 'range', 'median', 'mode', 'graph', 'prime', 'scale']).slice(0, 2), s = w.map(x => [...new Set(x)]), u = flip(), v = u ? new Set([...s[0], ...s[1]]).size : s[0].filter(c => s[1].includes(c)).length; return [`{${s[0].join(', ')}} ${u ? '∪' : '∩'} {${s[1].join(', ')}} has ___ distinct elements`, A(v)]; },
+setAB: () => { const i = ri(3, 10), a = i + ri(1, 9), b = i + ri(1, 9); return [`Set A has ${a} elements, set B has ${b} elements, and A ∪ B has ${a + b - i} elements. A ∩ B has ___ elements`, A(i)]; },
+setSub: () => { const n = ri(4, 9); return [`A set with ${n} elements has ___ subsets`, A(2 ** n)]; },
+subsets: () => { const n = ri(4, 7); return (r => [`A set with ${n} elements has ___ subsets of ${r} elements`, A(C(n, r))])(ri(2, n - 2)); },
+subLE: () => { const n = ri(5, 7), r = ri(2, 3); let v = 0; for (let i = 0; i <= r; i++) v += C(n, i); return [`How many subsets of a ${n}-element set have at most ${r} elements? ___`, A(v)]; },
+repF: () => { const n = rep2(); return [`${rd(n)} = ${PF}`, F(n, 99)]; },
+repF3: () => { const a = ri(1, 9), b = ri(1, 8); return a === b ? null : flip() ? [`0.${a}${b}${b}${b}… = ${PF}`, F(a * 9 + b, 90)] : (n => [`0.${a}${String(n).padStart(2, '0').repeat(2)}… = ${PF}`, F(a * 99 + n, 990)])(9 * ri(1, 10)); },
+repMul: () => { const [t, n, d] = pick([['1.333…', 4, 3], ['0.444…', 4, 9], ['0.1666…', 1, 6], ['0.58333…', 7, 12], ['0.8333…', 5, 6], ['0.222…', 2, 9]]), k = d * ri(3, 14); return flip() ? [`${t} × ${k} = ___`, A(n * k / d)] : (j => [`${j} ÷ ${t} = ___`, A(j * d, n)])(ri(11, 50)); },
+repSum: () => { const a = rep2(), b = flip() ? rep2() : pick([2, 4, 5, 7]) * 11, s = flip() ? 1 : -1, n = a + s * b, g = x => x % 11 ? rd(x) : `0.${String(x / 11).repeat(3)}…`; return n <= 0 || n >= 99 ? null : [`${g(a)} ${s > 0 ? '+' : '−'} ${g(b)} = ${FR}`, F(n, 99)]; },
+expSq: () => { const c = pick([2, 3, 4]), b = c * ri(2, 4), a = b * ri(1, 3) + 0; return a === b ? null : [`${a}^{2} ÷ ${b}^{2} × ${c}^{2} = ___`, A((a * c / b) ** 2)]; },
+negExp: () => { const a = ri(3, 8), [c, n, d] = pick([[3.5, 7, 2], [2.5, 5, 2], [1.5, 3, 2], [4, 4, 1]]); return [`${2 * a}^{−2} ÷ ${a}^{−2} × ${c}^{−2} = ___`, A(d * d, 4 * n * n)]; },
+subst: () => { const a = ri(2, 8), b = -ri(2, 8), c = pick([2, 4, 5, 10]); return [`Let A = ${a}, B = ${neg(b)}, C = ${c}. (AB) ÷ C^{2} = ___`, A(a * b, c * c)]; },
+sq1: () => { const n = pick([4, 6, 8, 9, 11, 12, 14, 16, 18]), a = ri(13, 200); return [`${a * n - n} × ${n} + ${n}^{2} = ___`, A(a * n * n)]; },
+copr: () => { const n = pick(h > 1 ? [24, 27, 28, 29, 35, 36, 44, 45, 52] : [15, 18, 20, 21, 24, 28, 30]); return [`How many positive integers less than ${n} are relatively prime to ${n}? ___`, A(phi(n))]; },
+multCount: () => { const d = pick([6, 7, 8, 9, 12]), a = ri(3, 30), b = a + ri(50, 110); let c = 0; for (let i = a + 1; i < b; i++) if (i % d === 0) c++; return [`How many multiples of ${d} are between ${a} and ${b}? ___`, A(c)]; },
+notDiv: () => { const [p, q] = pick([[2, 3], [2, 5], [3, 5], [2, 7], [3, 4]]); let c = 0; for (let i = 1; i <= 100; i++) if (i % p && i % q) c++; return [`How many integers from 1 to 100, inclusive, are not divisible by either ${p} or ${q}? ___`, A(c)]; },
+words: () => { const w = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'], a = ri(2, 12), [t, v] = pick([['one-fourth', 250000], ['one-half', 500000], ['three-fifths', 600000], ['three-fourths', 750000]]), k = ri(2, 12), r = ri(11, 98); return [`Write in digits: ${w[a]} and ${t} million, ${w[k]} thousand, ${r}. ___`, A(a * 1e6 + v + k * 1000 + r)]; },
+digitK: () => { const d = pick([6, 9, 11, 8, 3]), a = ri(100, 999), b = ri(0, 9), w = pick(['largest', 'smallest']), ok = []; for (let k = 0; k < 10; k++) if ((a * 100 + k * 10 + b) % d === 0) ok.push(k); return !ok.length ? null : [`The ${ok.length > 1 ? w + ' ' : ''}digit k such that ${a}k${b} is divisible by ${d} is ___`, A(ok.length > 1 && w === 'largest' ? ok.at(-1) : ok[0])]; },
+units: () => { const a = pick([3, 7, 8, 2, 13, 17, 12]), n = ri(13, 99); return [`The units digit of ${a}^{${n}} is ___`, A(pmod(a, n, 10))]; },
+speed: () => { const v = pick([48, 52, 56, 60, 62, 64, 68]), t = pick([2.5, 3.5, 4.5, 1.5, 3.25]); return [`Driving ${v * t} miles in ${t} hours is an average speed of ___ mph`, A(v)]; },
+cons2: () => { const a = ri(21, 78); return [`${a}^{2} + ${a + 1}^{2} = ___`, A(a * a + (a + 1) ** 2)]; },
+sqPair: () => { const t = ri(1, 8), u = ri(1, 9), v = 10 - u, a = 10 * t + u, b = pick([10 * u + 0, 0]) ; const x = ri(1, 8), y = ri(1, 9), p = 10 * x + y, q = 10 * (10 - y) + x + 0; if (x + 1 > 9) return null; const A1 = 10 * (x + 1) + y, B1 = 10 * (10 - y) + x; return [`${A1}^{2} + ${B1}^{2} = ___`, A(A1 * A1 + B1 * B1)]; },
+sqTri: () => { const a = ri(11, 25), k = pick([2, 3]); return [`${a}^{2} + ${k * a}^{2} = ___`, A(a * a * (1 + k * k))]; },
+dsq2: () => { const a = ri(21, 78), d = pick([4, 6, 8, 10, 12, 14, 20]); return [`${a + d}^{2} − ${a}^{2} = ___`, A(d * (2 * a + d))]; },
+dsqK: () => { const k = pick([4, 5, 6, 8]), p = ri(4, 9), q = ri(2, p - 1), g = pick([3, 4, 6, 13]); const a = p * g, b = q * g, v = a * a - b * b; return v % k || a > 60 ? null : [`${a}^{2} − ${b}^{2} = ${k} × ___`, A(v / k)]; },
+splitR: () => { const r = pick([[1, 2, 3, 4], [1, 2, 5], [2, 3, 5], [1, 3, 4]]), s = r.reduce((a, b) => a + b), n = pick([24, 32, 36, 45, 60, 84]); return [`If ${n} is split in the ratio ${r.join(' : ')}, the largest part is ___`, A(n * r.at(-1), s)]; },
+sqArea: () => { const t = pick([() => { const d = 2 * ri(4, 14); return [`The area of a square with a diagonal of ${d} is ___`, A(d * d / 2)]; }, () => { const s = pick([1.7, 2.7, 1.3, 2.3, 3.4, 1.9]); return [`A square with area ${Math.round(s * s * 100) / 100} has a perimeter of ___`, A(Math.round(s * 40), 10)]; }]); return t(); },
+/* ---------- 41–60 ---------- */
+near100: () => { const a = 100 + ri(2, 12), b = 100 + pick([-1, 1]) * ri(2, 12); return [`${flip() ? a + ' × ' + b : b + ' × ' + a} = ___`, A(a * b)]; },
+near100b: () => { const a = 100 - ri(2, 9), b = 100 - ri(2, 9); return [`${a} × ${b} = ___`, A(a * b)]; },
+sq3: () => { const a = pick([100, 200, 300, 400, 500, 1000]) + ri(2, 9) * pick([1, -1]); return a < 101 ? null : [`${a}^{2} = ___`, A(a * a)]; },
+cu3: () => { const a = pick([101, 102, 201, 202, 301, 402, 99]); return [`${a}^{3} = ___`, A(a ** 3)]; },
+m251: () => { const a = pick([251, 249, 126, 501]), b = 8 * ri(21, 80); return [`${b} × ${a} = ___`, A(a * b)]; },
+yInt: () => { const a = pick([2, 3, -2, 4]), k = ri(2, 6), c = ri(3, 19); return [`Find the ordinate of the y-intercept of y − ${c} = ${neg(a)}(x − ${k})^{2}. ___`, A(a * k * k + c)]; },
+slope: () => { const a = ri(3, 9), b = cop(2, 9, a), s = flip() ? 1 : -1, c = ri(5, 40); return [`The slope of the line ${a}x ${s > 0 ? '+' : '−'} ${b}y = ${c} is ___`, A(-a * s, b)]; },
+slopeK: () => { const B = pick([2, 4, 6]), n = pick([3, 5, 7, 9]), a = ri(2, 9); return [`The slope of the line ${a}x + By = ${ri(11, 45)} is ${f(n, B)}. B = ___`, A(-a * B, n)]; },
+perp: () => { const a = ri(2, 9), b = cop(3, 9, a); return [`The slope of a line perpendicular to ${a}x + ${b}y = ${ri(5, 30)} is ___`, A(b, a)]; },
+midpt: () => { const p = [ri(-9, 9), ri(-9, 9), ri(-9, 12), ri(-9, 12)]; return [`(h, k) is the midpoint of the segment from (${neg(p[0])}, ${neg(p[1])}) to (${neg(p[2])}, ${neg(p[3])}). h + k = ___`, A(p[0] + p[1] + p[2] + p[3], 2)]; },
+reflect: () => { const a = ri(-8, 9), b = ri(-8, 9), [t, v] = pick([['line y = x', 2 * b - a], ['x-axis', 2 * a - -b * -1 * -1], ['y-axis', -2 * a + b]]); if (!a || !b || a === b) return null; const H = t.includes('=') ? [b, a] : t[0] === 'x' ? [a, -b] : [-a, b]; return [`The point (${neg(a)}, ${neg(b)}) is reflected across the ${t} to (h, k). 2h + k = ___`, A(2 * H[0] + H[1])]; },
+distPt: () => { const [a, b, c] = pick([[3, 4, 5], [5, 12, 13], [8, 15, 17]]), x = ri(-3, 4), y = ri(-4, 4), k = ri(5, 30), v = Math.abs(a * x + b * y - k); return v ? [`The distance from (${neg(x)}, ${neg(y)}) to the line ${a}x + ${b}y = ${k} is ___`, A(v, c)] : null; },
+primeRoots: () => { const [s, p] = pick([[8, 15], [7, 10], [9, 14], [5, 6], [13, 22], [15, 26], [12, 35]]); return [`The roots of x^{2} − ${s}x + k = 0 are both positive prime numbers${s === 12 ? '' : ''}. k = ___`, A(p)]; },
+binC: () => { const n = pick(h > 0 ? [5, 6, 7] : [4, 5, 7]), i = ri(1, n - 1), a = ri(2, h > 0 ? 5 : 3), b = h > 0 ? ri(1, 5) : 1, s = h > 1 && flip() ? -1 : 1, j = n - i, v = C(n, i) * a ** i * (s * b) ** j; if (Math.abs(v) > 6000) return null; const pw = (c, e) => c + (e > 1 ? `^{${e}}` : ''); return [`The coefficient of the ${pw('x', i)}${pw('y', j)} term in the expansion of (${a}x ${s < 0 ? '−' : '+'} ${b === 1 ? '' : b}y)^{${n}} is ___`, A(v)]; },
+binS: () => { const a = ri(2, 7), b = ri(1, 6), n = pick([3, 4]); return [`The sum of the coefficients in the expansion of (${a}x + ${b === 1 ? '' : b}y)^{${n}} is ___`, A((a + b) ** n)]; },
+nCr2: () => { const n = ri(5, 8), r = ri(2, 3); return h < 1 || flip() ? [`(_{${n}}C_{${r}})^{2} = ___`, A(C(n, r) ** 2)] : [`_{${n}}C_{${r}} × _{${n - 1}}C_{${r - 1}} = ___`, A(C(n, r) * C(n - 1, r - 1))]; },
+nPr: () => { const n = ri(7, 12), a = ri(3, 5), b = a - ri(1, 2), p = (x, y) => fact(x) / fact(x - y); return h < 1 || flip() ? [`_{${n}}P_{${a}} ÷ _{${n}}P_{${b}} = ___`, A(p(n, a), p(n, b))] : [`_{${n}}P_{3} = ___`, A(p(n, 3))]; },
+chairs: () => { const p = ri(3, 4), c = p + ri(1, 3); return [`How many ways can ${p} people be seated in a row of ${c} chairs? ___`, A(fact(c) / fact(c - p))]; },
+circ: () => { const n = ri(4, 7); return [`How many ways can ${n} people be seated around a circular table? ___`, A(fact(n - 1))]; },
+vary: () => { const x = pick([6, 8, 10, 12, 15]), y = ri(2, 12) * 3, z = pick([4, 5, 8, 9, 10, 18]); const inv = flip(); return x === z ? null : [`If y varies ${inv ? 'inversely' : 'directly'} with x and y = ${y} when x = ${x}, then y = ___ when x = ${z}`, inv ? A(x * y, z) : A(y * z, x)]; },
+vary2: () => { const x = ri(2, 6), y = pick([8, 9, 12, 16, 18]), z = ri(2, 12); return x === z ? null : [`If y varies inversely with the square of x and y = ${y} when x = ${x}, then y = ___ when x = ${z}`, A(y * x * x, z * z)]; },
+work: () => { const a = pick([4, 6, 8, 9, 10, 12]), d = pick([3, 5, 6, 8, 12]), b = pick([2, 3, 4, 5, 6, 8, 15]); return a === b || a * d % b ? null : [`If ${a} workers finish a job in ${d} days, then ${b} workers finish it in ___ days`, A(a * d, b)]; },
+baseOp: () => { const b = pick([5, 6, 7, 8, 9]), k = ri(2, b - 1), x = ri(b + 1, b * b - 1), y = ri(b + 1, b * b - 1), t = pick(h < 1 ? [0, 1] : [0, 1, 2, 3]), B = n => `${base(n, b)}_{${b}}`; const [q, v] = [[`(${B(x)} + ${B(y)}) × ${B(k)}`, (x + y) * k], [`${B(x)} × ${B(k)}`, x * k], [`${B(x)} × ${B(k)} − ${B(y)}`, x * k - y], [`${B(x)} × ${B(b + ri(1, 3))}`, null]][t]; const vv = v === null ? x * parseInt(q.match(/× (\w+)_/)[1], b) : v; return vv < b ? null : [`${q} = ___ _{${b}}`, S(base(vv, b))]; },
+baseSub: () => { const b = pick([5, 6, 7, 8, 9]), y = ri(b + 1, b * b - 1), x = ri(y + 2, h > 0 ? b ** 3 - 1 : b * b + 20), s = flip() ? '+' : '−', B = n => `${base(n, b)}_{${b}}`; return [`${B(x)} ${s} ${B(y)} = ___ _{${b}}`, S(base(s === '+' ? x + y : x - y, b))]; },
+basePow: () => { const b = pick([5, 6, 7, 8, 9]), n = pick([3, 4]), t = pick([[`${b}^{${n}} − 1`, b ** n - 1], [`${b}^{3} − ${b} − 1`, b ** 3 - b - 1], [`${b}^{${n}} + ${b}^{2} + 2`, b ** n + b * b + 2]]); return [`${t[0]} = ___ _{${b}}`, S(base(t[1], b))]; },
+diag: () => { const [n, w] = pick([[7, 'heptagon'], [8, 'octagon'], [9, 'nonagon'], [10, 'decagon'], [12, 'dodecagon'], [6, 'hexagon'], [11, 'hendecagon']]); return [`A regular ${w} has ___ distinct diagonals`, A(n * (n - 3) / 2)]; },
+polyAng: () => { const [n, w] = pick([[8, 'octagon'], [9, 'nonagon'], [10, 'decagon'], [12, 'dodecagon'], [5, 'pentagon'], [15, '15-sided polygon']]); const t = ri(0, 3), I = 180 - 360 / n; return [[`The sum of the interior angles of a regular ${w} is ___ degrees`, A((n - 2) * 180)], [`The exterior angle of a regular ${w} is how much less than its interior angle? ___ degrees`, A(I - 360 / n)], [`An interior angle of a regular n-sided polygon is ${I} degrees. n = ___`, A(n)], [`An exterior angle of a regular ${w} measures ___ degrees`, A(360 / n)]].filter((x, i) => i !== 1 || n > 5)[t] || null; },
+cubicP: () => { const a = ri(2, 6), b = ri(-11, 11), c = ri(-19, 19), d = ri(3, 20) * (flip() ? 1 : -1); if (!b || !c) return null; const w = pick(['sum', 'product']); return [`The ${w} of the roots of ${P([a, b, c, d])} = 0 is ___`, w === 'sum' ? A(-b, a) : A(-d, a)]; },
+cubic2: () => { const b = ri(-11, 11), c = ri(-15, 15), d = ri(2, 12); return b && c ? [`The roots of ${P([1, b, c, d])} = 0 are P, Q, and R. PQ + PR + QR = ___`, A(c)] : null; },
+quadPQ: () => { const a = ri(2, 6), b = ri(-9, 9), c = ri(2, 16); return b ? [`P and Q are the roots of ${P([a, b, c])} = 0. P + Q + PQ = ___`, A(-b + c, a)] : null; },
+quadSq: () => { const a = ri(1, 5), b = ri(2, 9), c = -ri(1, 6); return [`The sum of the squares of the roots of ${P([a, b, c])} = 0 is ___`, A(b * b - 2 * a * c, a * a)]; },
+negHalf: () => { const a = ri(2, 7), b = cop(3, 11, a), t = pick([[2, '\\f{1}{2}'], [3, '\\f{1}{3}']]); return a >= b || (t[0] === 3 && b > 7) ? null : [`(${f(a ** t[0], b ** t[0])})^{−${t[1]}} = ___`, A(b, a)]; },
+ratExp: () => { const [b, r, p, n] = pick([[8, 2, 3, 0], [27, 3, 3, 0], [16, 2, 4, 0], [64, 4, 3, 0], [32, 2, 5, 0], [81, 3, 4, 0], [125, 5, 3, 0], [25, 5, 2, 0], [36, 6, 2, 0]]), k = cop(2, 5, p); return r ** k > 3200 ? null : [`${b}^{${f(k, p)}} = ___`, A(r ** k)]; },
+sqrtEq: () => { const a = ri(2, 5), b = ri(1, 9), r = ri(4, 9), c = ri(3, 9), d = ri(1, 9); return (r * r - b) % a && h < 2 ? null : [`If \\r{${a}x + ${b}} = ${r}, then ${c}x + ${d} = ___`, A(c * (r * r - b) + a * d, a)]; },
+absEq: () => { const a = ri(2, 5), b = ri(3, 17), c = b + ri(3, 18), g = flip(); return [`If x ${g ? '>' : '<'} 0 and |${a}x + ${b}| = ${c}, then x = ___`, g ? A(c - b, a) : A(-c - b, a)]; },
+absLe: () => { const a = ri(2, 5), b = ri(1, 9), c = ri(4, 20), g = flip(); return [`Let |${a}x + ${b}| ≤ ${c}. The ${g ? 'greatest' : 'least'} value of x is ___`, A(g ? c - b : -c - b, a)]; },
+ineq: () => { const a = ri(2, 5), b = ri(2, 5), k = ri(1, 4), x = ri(-3, 8); return [`If ${a}x + ${b}y < ${neg(a * x + b * k)} and y > ${k}, then x < ___`, A(x)]; },
+ineqS: () => { const a = ri(2, 4), b = ri(1, 9), n = ri(3, 8); return [`The sum of the positive integers x such that ${a}x + ${b} < ${a * n + b + 1} is ___`, A(n * (n + 1) / 2)]; },
+mn: () => { const s = []; for (let tries = 0; tries < 60; tries++) { const w = ri(2, 5), a = ri(1, 9), c = ri(1, 7), q = pick([3, 4, 5, 7, 9]), T = ri(6, 24); if (c >= q || gcd(c, q) > 1) continue; const sol = []; for (let M = a + 1; M < 250; M++) { if (gcd(a, M) > 1) continue; const num = T * M * q, den = w * M + a; if (num % den) continue; const n = num / den - c; if (n > 0 && n % q === 0) sol.push([M, n / q]); } if (sol.length === 1) return [`${w}${f(a, 'm')} × n${f(c, q)} = ${T}, where m and n are natural numbers. Find m + n. ___`, A(sol[0][0] + sol[0][1])]; } return null; },
+cplx: () => { const a = ri(2, 7), b = ri(1, 7) * pick([1, -1]), c = ri(1, 7), d = ri(1, 7), t = pick(['a + b', 'a', 'b']), re = a * c - b * d, im = a * d + b * c, i = n => (Math.abs(n) === 1 ? '' : Math.abs(n)) + 'i'; return [`(${a} ${b < 0 ? '−' : '+'} ${i(b)})(${c} + ${i(d)}) = a + bi. Find ${t}. ___`, A(t === 'a' ? re : t === 'b' ? im : re + im)]; },
+cplxP: () => { const n = ri(4, 10); let a = 1, b = 0; const s = flip() ? 1 : -1; for (let i = 0; i < n; i++) [a, b] = [a - s * b, b + s * a]; const t = pick(['a', 'b', 'a + b']); return [`(1 ${s > 0 ? '+' : '−'} i)^{${n}} = a + bi. Find ${t}. ___`, A(t === 'a' ? a : t === 'b' ? b : a + b)]; },
+cplxA: () => { const [a, b, k, r] = pick([[2, 3, 5, 7], [10, 5, 5, 15], [4, 3, 1, 5], [2, 4, 2, 6], [1, 2, 2, 3], [6, 3, 5, 9], [5, 2, 6, 7], [3, 2, 10, 7], [7, 4, 2, 9], [1, 4, 5, 9], [4, 2, 5, 6]]); return [`|${a} + ${b}i${k > 1 ? `\\r{${k}}` : ''}| = ___`, A(r)]; },
+cplxI: () => { const a = ri(11, 60), b = ri(11, 60), v = n => [[1, 0], [0, 1], [-1, 0], [0, -1]][n % 4], x = v(a), y = v(b); if (x[1] || y[1]) return null; return [`i^{${a}} + i^{${b}} = ___`, A(x[0] + y[0])]; },
+prob: () => { const c = [ri(2, 8), ri(2, 8), ri(2, 8), ri(2, 6)], s = c[0] + c[1] + c[2] + c[3]; if (h < 1 && s !== 20 && s !== 25 && s !== 16) return null; const i = ri(0, 3), n = ['black', 'red', 'blue', 'green']; return [`A box of pens contains ${c[0]} black, ${c[1]} red, ${c[2]} blue, and ${c[3]} green. The probability of randomly selecting a pen that is not ${n[i]} is ___ %`, A((s - c[i]) * 100, s)]; },
+dice: () => { const t = ri(3, 11), w = pick(['less than', 'greater than', 'of exactly', 'odds']); let c = 0; for (let i = 1; i < 7; i++) for (let j = 1; j < 7; j++) if (w === 'less than' ? i + j < t : w === 'greater than' ? i + j > t : i + j === t) c++; return !c || c > 18 ? null : w === 'odds' ? [`The odds of rolling a sum of ${t} with a pair of dice are ___ (fraction)`, F(c, 36 - c)] : [`The probability of rolling a sum ${w} ${t} with a pair of dice is ___`, A(c, 36)]; },
+odds: () => { const a = ri(2, 7), b = ri(3, 11); return gcd(a, b) > 1 ? null : flip() ? [`The odds of losing are ${a} to ${b}. The probability of winning is ___`, A(b, a + b)] : [`The probability of winning is ${f(a, a + b)}. The odds of winning are ___ (fraction)`, F(a, b)]; },
+coins: () => { const n = ri(3, 5), r = ri(1, n - 1); return [`The probability of getting exactly ${r} head${r > 1 ? 's' : ''} in ${n} tosses of a fair coin is ___`, A(C(n, r), 2 ** n)]; },
+geo: () => { const [p, q] = pick([[2, 3], [1, 3], [1, 2], [3, 4], [2, 5], [3, 5], [1, 4]]), a = q * q * ri(1, 3), s = h > 0 && flip() ? -1 : 1; return [`${a} ${s < 0 ? '−' : '+'} ${a * p / q} + ${a * p * p / q / q} ${s < 0 ? '− …' : '+ …'} = ___`, A(a * q, q - s * p)]; },
+geoF: () => { const a = pick([2, 3, 5, 7]), d = pick([4, 6, 8, 12]), s = flip() ? -1 : 1; return gcd(a, d) > 1 ? null : [`${f(a, d)} ${s < 0 ? '−' : '+'} ${f(a, 2 * d)} + ${f(a, 4 * d)} ${s < 0 ? '−' : '+'} ${f(a, 8 * d)} + … = ___`, A(2 * a, d * (2 - s))]; },
+intFrac: () => { const d = ri(15, 32), a = d - ri(1, 4), k = d - ri(1, 6); return gcd(a, d) > 1 || k < 11 ? null : [`${k} × ${f(a, d)} = ${MX}`, X(k * a, d)]; },
+intFrac2: () => { const [k, n] = pick([[222, 4], [333, 4], [444, 5], [555, 4], [111, 7], [888, 2], [777, 2]]); return flip() ? [`${k} × ${f(n, 27)} = ${MX}`, X(k * n, 27)] : [`${k} × ${f(n, 37)} = ___`, A(k * n, 37)]; },
+intFracUp: () => { const d = ri(13, 25), a = d + ri(1, 2), k = d + ri(2, 6); return gcd(a, d) > 1 ? null : [`${k} × ${f(a, d)} = ${MX}`, X(k * a, d)]; },
+surdP: () => { const n = pick([12, 18, 8, 20, 24, 27, 45]), [t, e] = pick([[1.5, 1], [2.5, 2]]); let s = 1; for (let i = 2; i * i <= n; i++) if (n % (i * i) === 0) s = i; const a = n ** e * s, b = n / s / s; return a > 2000 ? null : [`${n}^{${t}} = a\\r{b} in simplest form. Find ${flip() ? 'a' : 'b'}. ___`].map(q => [q, A(q.includes('Find a') ? a : b)])[0]; },
+logF: () => { const b = pick([2, 3, 4, 5, 6, 7]), t = pick(h > 0 ? [0, 1, 2, 3] : [0, 2]), k = ri(2, 4); return [[`log_{${b}} ${f(1, b ** k)} = ___`, A(-k)], [`log_{4} \\r{2} = ___`, A(1, 4)], [`If log_{x} ${b ** k} = ${k}, then x = ___`, A(b)], [`If log_{4} x = ${f(2 * k - 1, 2)}, then x = ___`, A(2 ** (2 * k - 1))]][t]; },
+logS: () => { const b = pick([2, 3, 4, 5]), k = ri(2, 3), p = pick([2, 3, 5, 6]), t = pick([0, 1]); return t ? [`log_{${b}} ${p * b ** k} − log_{${b}} ${p} = ___`, A(k)] : [`If log_{${b}} ${p} + log_{${b}} x = ${k}, then x = ___`, A(b ** k, p)]; },
+logB: () => { const [a, b, n, d] = pick([[8, 32, 5, 3], [4, 8, 3, 2], [9, 27, 3, 2], [27, 81, 4, 3], [16, 8, 3, 4], [25, 125, 3, 2], [8, 16, 4, 3], [32, 8, 3, 5]]); return [`log_{${a}} ${b} = ___`, A(n, d)]; },
+vertex: () => { const p = ri(2, 9), q = ri(2, 9), k = pick([4, 8, 12]), t = ri(0, 1); if (h < 1 || t) return [`The vertex of (x − ${p})^{2} = ${k}(y ${q % 2 ? '+' : '−'} ${q}) is at (h, k). h + k = ___`, A(p + (q % 2 ? -q : q))]; const a = ri(2, 4), hh = ri(1, 3), c = ri(1, 9); return [`The vertex of f(x) = ${P([a, -2 * a * hh, c])} is (h, k). k = ___`, A(c - a * hh * hh)]; },
+axis: () => { const a = ri(2, 6), b = ri(3, 17) * (flip() ? 1 : -1); return [`The axis of symmetry of f(x) = ${P([a, b, ri(2, 24)])} is x = ___`, A(-b, 2 * a)]; },
+altSq: () => { const n = ri(12, 44); return h > 0 || flip() ? [`\\sum{k = 1}{${n}} (−1)^{k}(k)^{2} = ___`, A((n % 2 ? -1 : 1) * n * (n + 1) / 2)] : (e => [`If \\sum{k = 1}{n} (−1)^{k}(k)^{2} = ${e * (e + 1) / 2}, then n = ___`, A(e)])(n - n % 2); },
+remPow: () => { const p = pick([7, 11, 13, 17, 19, 23]), b = ri(3, 18), e = ri(12, 33); return b % p ? [`${b}^{${e}} ÷ ${p} has a remainder of ___`, A(pmod(b, e, p))] : null; },
+remPow2: () => { const a = ri(2, 6), b = ri(2, 6), e = pick([5, 7, 9]), d = pick([7, 8, 9, 11, 13]); return a === b ? null : [`(${a}^{${e}} + ${b}^{${e}}) ÷ ${d} has a remainder of ___`, A((pmod(a, e, d) + pmod(b, e, d)) % d)]; },
+polyN: () => { const k = pick(h > 0 ? [5, 6, 7, 8, 10] : [3, 5, 6]), n = ri(4, h > 0 ? 9 : 6); return [`The ${ORD[n]} ${PN[k]} number is ___`, A(poly(k, n))]; },
+polyS: () => { const [a, b] = shuf([3, 5, 6, 8]).slice(0, 2), n = ri(3, 6), s = flip() && poly(a, n) > poly(b, n); return [`The ${s ? 'difference between' : 'sum of'} the ${nth(n)} ${PN[a]} number and the ${nth(n)} ${PN[b]} number is ___`, A(poly(a, n) + (s ? -1 : 1) * poly(b, n))]; },
+pyth: () => { const [a, b, c] = pick([[9, 40, 41], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [12, 35, 37], [11, 60, 61]]), t = ri(0, 3); return [[`The hypotenuse of a right triangle with legs ${a} and ${b} is ___`, A(c)], [`A right triangle has sides ${a}, ${b}, and ${c}. The altitude to the hypotenuse is ___`, A(a * b, c)], [`A right triangle has sides ${a}, ${b}, and ${c}. The median to the hypotenuse is ___`, A(c, 2)], [`The inradius of a right triangle with sides ${a}, ${b}, and ${c} is ___`, A((a + b - c) / 2)]][h ? t : 0]; },
+triIneq: () => { const a = ri(3, 12), b = a + ri(1, 12); return flip() ? [`A triangle has integer sides of ${a}, ${b}, and x. The largest possible perimeter is ___`, A(2 * (a + b) - 1)] : [`A triangle has integer sides of ${a}, ${b}, and x. How many values can x have? ___`, A(2 * a - 1)]; },
+scale: () => { const w = ri(2, 5), l = w + ri(1, 4), k = ri(3, 5), t = pick(['area', 'perimeter']); return [`A ${w}" by ${l}" photo is enlarged to ${w * k}" by ${l * k}". The new ${t} is how many times the old ${t}? ___`, A(t === 'area' ? k * k : k)]; },
+apN: () => { const a = ri(2, 9), d = ri(3, 9), n = ri(17, 41); return [`The ${nth(n)} term of the arithmetic sequence ${a}, ${a + d}, ${a + 2 * d}, ${a + 3 * d}, … is ___`, A(a + (n - 1) * d)]; },
+tele: () => { const n = ri(5, 14); return [`${f(1, 2)} + ${f(1, 6)} + ${f(1, 12)} + ${f(1, 20)} + … + ${f(1, n * (n + 1))} = ___`, A(n, n + 1)]; },
+recip3: () => { const x = ri(3, 9), y = x + ri(1, 9), n = x * y, d = y - x; return n % d ? null : [`If ${x}^{−1} − ${y}^{−1} = x^{−1}, then x = ___`, A(n, d)]; },
+geoMean: () => { const a = pick([4, 9, 2, 3, 5, 8]), k = ri(2, 6), v = a * k; return flip() ? [`The positive geometric mean of ${a} and ${a * k * k} is ___`, A(v)] : a * k * k * 2 > 400 ? null : [`The harmonic mean of ${a} and ${a * k} is ___`, A(2 * a * k, k + 1)]; },
+digSum: () => { const s = ri(5, h > 2 ? 14 : 9); let c = 0; for (let i = 100; i < 1000; i++) if (Math.floor(i / 100) + Math.floor(i / 10) % 10 + i % 10 === s) c++; return [`How many 3-digit numbers have digits whose sum is ${s}? ___`, A(c)]; },
+/* ---------- 61–80 ---------- */
+facto: () => { const a = ri(4, 7), x = ri(3, 15), y = ri(2, 10); return h < 1 || flip() ? [`${x} × ${a}! + ${y} × ${a + 1}! = ___`, A(fact(a) * (x + y * (a + 1)))] : [`${f(`${a + 2}! + ${a + 3}!`, a + '!')} = ___`, A(fact(a + 2) / fact(a) * (a + 4))]; },
+factoK: () => { const a = ri(4, 6), y = ri(1, 9), v = (a + 2) * (a + 1) - y * (a + 1); return [`If ${a + 2}! = k × ${a}! + ${y} × ${a + 1}!, then k = ___`, A(v)]; },
+factoN: () => { const n = ri(3, 5); return [`If ${n}! × k! = ${fact(n)}!, then k = ___`, A(fact(n) - 1)]; },
+remTh: () => { const r = pick([-3, -2, -1, 2, 3]), cs = [ri(2, 5), ri(-9, 10), ri(-11, 9), ri(5, 18)], t = `(x ${r < 0 ? '+' : '−'} ${Math.abs(r)})`; if (!cs[1] || !cs[2]) return null; if (h < 1 || flip()) return [`(${P(cs)}) ÷ ${t} has a remainder of ___`, A(ev(cs, r))]; return [`(${cs[0]}x^{3} ${cs[1] < 0 ? '−' : '+'} ${Math.abs(cs[1]) === 1 ? '' : Math.abs(cs[1])}x^{2} + kx + ${cs[3]}) ÷ ${t} has a remainder of 0. k = ___`, A(-(cs[0] * r ** 3 + cs[1] * r * r + cs[3]), r)]; },
+remThF: () => { const cs = [ri(1, 4), ri(-5, 6), ri(-6, 6), ri(1, 9)], v = cs[0] + 2 * cs[1] + 4 * cs[2] + 8 * cs[3]; return cs[1] && cs[2] ? [`(${P(cs)}) ÷ (2x − 1) has a remainder of ___`, A(v, 8)] : null; },
+harm: () => { const s = shuf([2, 3, 4, 5, 6, 8]).slice(0, 2), [a, b] = s.sort((x, y) => x - y); if (h < 1 || flip()) { const n = 4 * 1, num = 4 * a * b, den = b * a * a + a + b * b * a + b; return [`The harmonic mean of ${f(1, b)}, ${f(1, a)}, ${a}, and ${b} is ___`, A(4 * a * b, a * b * (a + b) + a + b)]; } const c = ri(2, 6), d = ri(-13, 13), e = ri(3, 13) * (flip() ? 1 : -1); return d ? [`The harmonic mean of the roots of ${P([c, d, e])} = 0 is ___`, A(-2 * e, d)] : null; },
+harmC: () => { const c = [ri(1, 3), ri(-9, 9), ri(3, 12) * pick([1, -1]), ri(2, 18)]; return c[1] ? [`The harmonic mean of the roots of ${P(c)} = 0 is ___`, A(-3 * c[3], c[2])] : null; },
+surdS: () => { const k = pick([2, 3, 5, 6, 7, 10]), a = ri(1, 4), b = a + ri(1, 3); return [`If \\r{${k * a * a}} + \\r{${k * b * b}} = \\r{x}, then x = ___`, A(k * (a + b) ** 2)]; },
+baseDec: () => { const b = pick([4, 5, 6, 7]), d = pick([5, 9, 11, 13, 20, 24, 35, 40, 21]), n = cop(1, d - 1, d); let r = n, s = ''; for (let i = 0; i < 4; i++) { r *= b; s += Math.floor(r / d); r %= d; } return r === 0 && /0$/.test(s) || /^(.)\1{3}$/.test(s) && flip() ? null : [`The first four digits of the base ${b} decimal of ${f(n, d)}_{10} are 0. ___`, S(s)]; },
+baseRep: () => { const b = pick([5, 6, 7, 8, 9]), D2 = b * b - 1, x = ri(1, b - 1), y = ri(0, b - 1); if (x === y) return null; let n = x * b + y, d = D2, s = `${x}${y}${x}${y}…`; const g = gcd(n, d); n /= g; d /= g; return flip() ? [`0.${s}_{${b}} = ___ (base ${b} fraction)`, S(base(n, b) + '/' + base(d, b))] : [`0.${s}_{${b}} = ___ (base 10 fraction)`, F(n, d)]; },
+baseRep2: () => { const b = pick([6, 7, 8]), a = ri(1, b - 1), c = ri(1, b - 2); if (a === c) return null; let n = a * (b - 1) + c, d = b * (b - 1); const g = gcd(n, d); return [`0.${a}${c}${c}${c}…_{${b}} = ___ (base ${b} fraction)`, S(base(n / g, b) + '/' + base(d / g, b))]; },
+baseD10: () => { const b = pick([4, 5, 8]), x = ri(1, b - 1), y = ri(1, b - 1); return [`0.${x}${y}_{${b}} = ___ _{10}`, A(x * b + y, b * b)]; },
+baseSq: () => { const b = pick([5, 6, 7, 8, 9]), n = ri(b + 1, b * 4), x = ri(b + 1, b * b + b), t = flip(); return t ? [`(${base(n, b)}_{${b}})^{2} = ___ _{${b}}`, S(base(n * n, b))] : [`${base(x, b)}_{${b}} × ${base(b + 1, b)}_{${b}} = ___ _{${b}}`, S(base(x * (b + 1), b))]; },
+compos: () => { const a = ri(3, 12), r = ri(3, 9), k = ri(2, 4), x = ri(4, 13), c = r * r - k * x; if (!c || Math.abs(c) > 25) return null; return flip() || h > 0 ? [`Let f(x) = ${P([1, 2 * a, a * a])} and g(x) = \\r{${P([k, c])}}. f(g(${x})) = ___`, A((r + a) ** 2)] : [`Let f(x) = ${P([1, -2 * a, a * a])} and g(x) = ${P([1, r])}. f(g(${x})) = ___`, A((x + r - a) ** 2)]; },
+composL: () => { const a = ri(2, 5), b = ri(-7, 9), c = ri(2, 4), d = ri(-6, 7), x = ri(-5, 4); return b && d ? [`If f(x) = ${P([a, b])} and g(x) = ${P([c, 0, d])}, then f(g(${neg(x)})) = ___`, A(a * (c * x * x + d) + b)] : null; },
+invF: () => { const a = ri(2, 7), b = ri(1, 11), c = ri(2, 9), y = ri(1, 9); return [`If f(x) = ${f(P([a, -b]), c)}, then f^{−1}(${y}) = ___`, A(c * y + b, a)]; },
+invAB: () => { const a = ri(2, 6), b = ri(1, 9), c = ri(2, 8); return gcd(a, c) > 1 ? null : [`If f(x) = ${f(P([a, b]), c)} and f^{−1}(x) = ax + b, then a + b = ___`, A(c - b, a)]; },
+trigInv: () => { const [a, b, c] = pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]]), t = pick([[`sin(Arccos ${f(a, c)})`, b, c], [`tan(Arcsin ${f(a, c)})`, a, b], [`cos(Arctan ${f(a, b)})`, b, c], [`sec(Arcsin ${f(b, c)})`, c, a], [`sec(Arccos ${f(b, c)})`, c, b], [`cot(Arccos ${f(a, c)})`, a, b]]); return [`${t[0]} = ___`, A(t[1], t[2])]; },
+trigS: () => { const [q, n, d] = pick([['\\r{33}', 4, 7], ['\\r{21}', 2, 5], ['\\r{11}', 5, 6], ['\\r{7}', 3, 4], ['\\r{5}', 2, 3], ['\\r{13}', 6, 7], ['\\r{17}', 8, 9]]); return [`sin(Arccos ${f(q, d)}) = ___`, A(n, d)]; },
+trigV: () => { const [t, n, d] = pick([[`4 sin(${f('π', 3)}) cos(${f('π', 6)})`, 3, 1], [`1 − 2 sin^{2}(${f('π', 6)})`, 1, 2], [`sin^{2}(${f('π', 3)}) − cos^{2}(${f('π', 3)})`, 1, 2], [`2 sin(${f('π', 12)}) cos(${f('π', 12)})`, 1, 2], [`tan(${f('π', 3)}) × tan(${f('π', 6)})`, 1, 1], [`cos(${f('2π', 3)}) × sin(${f('π', 6)})`, -1, 4], [`(1 − 2 sin^{2}(${f('5π', 12)}))^{2}`, 3, 4], [`sin(${f('5π', 6)}) + cos(${f('4π', 3)})`, 0, 1], [`sec^{2}(${f('π', 6)})`, 4, 3], [`csc^{2}(${f('2π', 3)})`, 4, 3], [`sin(${f('7π', 6)}) × tan(${f('3π', 4)})`, 1, 2]]); return [`${t} = ___`, A(n, d)]; },
+trigId: () => { const k = ri(2, 9), t = pick([[`If cos^{2}(${k}x) − sin^{2}(${k}x) = cos(kx), then k = ___`, 2 * k], [`If 2 sin(${k}x) cos(${k}x) = sin(kx), then k = ___`, 2 * k]]); return [t[0], A(t[1])]; },
+trigCo: () => { const a = ri(11, 79); return [`If sin(${a}°) = cos(A) and 0° < A < 90°, then A = ___ °`, A(90 - a)]; },
+trigCsc: () => { const b = ri(3, 9), a = cop(2, b - 1, b), t = pick([['sin', 'csc'], ['cos', 'sec']]); return [`If ${t[0]} A = ${f(a, b)}, then ${t[1]}^{2} A = ___`, A(b * b, a * a)]; },
+radDeg: () => { const [n, d] = pick([[7, 6], [5, 3], [7, 2], [11, 6], [5, 4], [9, 4], [7, 5], [13, 6], [4, 9], [7, 12]]); return [`${180 * n / d}° equals kπ radians. k = ___`, A(n, d)]; },
+amp: () => { const a = ri(2, 7), b = ri(2, 6), c = ri(1, 9), t = ri(0, 1); return t ? [`The maximum value of f(x) = ${c} − ${a} cos(${b}x) is ___`, A(a + c)] : [`The period of f(x) = ${a} sin(${f('πx', b)}) is ___`, A(2 * b)]; },
+gint: () => { const a = pick([2, 3, 5, 6, 7]), b = pick([8, 10, 11, 13, 14]), c = pick([15, 17, 19, 21, 23]), v = Math.sqrt(a) + Math.sqrt(b) + (h > 1 ? Math.sqrt(c) : 0); return v % 1 < .06 || v % 1 > .94 ? null : [`[\\r{${a}} + \\r{${b}}${h > 1 ? ` + \\r{${c}}` : ''}] = ___, where [ ] is the greatest integer function`, A(Math.floor(v))]; },
+round10: () => { const s = shuf([2, 3, 5, 6, 7, 10]).slice(0, h > 1 ? 3 : 2).sort((a, b) => a - b), v = s.reduce((a, x) => a + Math.sqrt(x), 0), r = Math.round(v * 10); return Math.abs(v * 10 - r) > .42 ? null : [`${s.map(x => `\\r{${x}}`).join(' + ')} = ___ (rounded to the nearest tenth)`, D(r, 10)]; },
+det: () => { const a = ri(2, 9), b = -ri(2, 10), c = ri(2, 6), x = ri(-6, 9), e = ri(1, 7); return [`The determinant of \\mat{${a},${neg(b)};${c},x + ${e}} is ${neg(a * (x + e) - b * c)}. x = ___`, A(x)]; },
+detR: () => { const a = ri(2, 6), b = ri(2, 6), e = ri(3, 9), k = pick([1, 2]); return [`Find the sum of the roots if \\det{x,${a};${b},${k > 1 ? k : ''}x + ${e}} = 0. ___`, A(-e, k)]; },
+matE: () => { const a = [ri(-3, 6), ri(1, 6), ri(-2, 6), ri(1, 5)], b = [ri(1, 6), ri(-3, 5), ri(1, 5), ri(1, 6)], v = a[0] * b[1] + a[1] * b[3], w = a[2] * b[0] + a[3] * b[2]; return [`\\mat{${a.slice(0, 2).map(neg)};${a.slice(2).map(neg)}} × \\mat{${b.slice(0, 2).map(neg)};${b.slice(2).map(neg)}} = \\mat{a,b;c,d}. b + c = ___`, A(v + w)]; },
+vec: () => { const t = ri(0, 1), [a, b, c] = pick([[3, 4, 5], [5, 12, 13], [6, 8, 10], [8, 15, 17]]), x = ri(-6, 6), y = ri(-6, 6), u = [ri(-5, 7), ri(-5, 7)], v = [ri(-5, 7), ri(-5, 7)]; return t ? [`The magnitude of the vector from (${neg(x)}, ${neg(y)}) to (${neg(x + a)}, ${neg(y - b)}) is ___`, A(c)] : [`The dot product of vectors (${u.map(neg).join(', ')}) and (${v.map(neg).join(', ')}) is ___`, A(u[0] * v[0] + u[1] * v[1])]; },
+polar: () => { const r = 2 * ri(1, 9), t = pick([['π', 3, 1, 2, 'x'], ['2π', 3, -1, 2, 'x'], ['4π', 3, -1, 2, 'x'], ['5π', 3, 1, 2, 'x'], ['π', 6, 1, 2, 'y'], ['5π', 6, 1, 2, 'y'], ['7π', 6, -1, 2, 'y'], ['11π', 6, -1, 2, 'y']]); return [`The polar point (${r}, ${f(t[0], t[1])}) is (x, y) in rectangular coordinates. ${t[4]} = ___`, A(r * t[2], t[3])]; },
+polarS: () => { const r = 2 * ri(2, 9), [t, d, s] = pick([['4π', 3, -1], ['π', 3, 1], ['2π', 3, 1], ['5π', 3, -1]]); return [`(${r}, ${f(t, d)}) are the polar coordinates of (x, y). If y = a\\r{3}, then a = ___`, A(s * r / 2)]; },
+prism: () => { const [a, b, c, d] = pick([[12, 4, 3, 13], [2, 3, 6, 7], [1, 4, 8, 9], [2, 6, 9, 11], [1, 2, 2, 3], [4, 4, 7, 9], [6, 6, 7, 11], [2, 10, 11, 15]]); return [`The length of the inner diagonal of a ${a} × ${b} × ${c} rectangular prism is ___`, A(d)]; },
+cubeV: () => { const s = ri(5, 13), t = ri(0, 1); return t ? [`A cube has a surface area of ${6 * s * s}. Its volume is ___`, A(s ** 3)] : [`A cube has a volume of ${s ** 3}. Its surface area is ___`, A(6 * s * s)]; },
+cone: () => { const r = 3 * ri(1, 4), H = ri(3, 12), t = ri(0, 1); return t ? [`The volume of a cone with radius ${r} and height ${H} is kπ. k = ___`, A(r * r * H, 3)] : [`The total surface area of a cylinder with radius ${r} and height ${H} is kπ. k = ___`, A(2 * r * (r + H))]; },
+euler: () => { const [w, V, e, F0] = pick([['octahedron', 6, 12, 8], ['icosahedron', 12, 30, 20], ['dodecahedron', 20, 30, 12], ['tetrahedron', 4, 6, 4]]), t = pick([['edges', e], ['vertices', V]]); return [`How many ${t[0]} does ${/^[aeiou]/.test(w) ? 'an' : 'a'} ${w} have? ___`, A(t[1])]; },
+trap: () => { const [a, b, c] = pick([[5, 12, 13], [3, 4, 5], [8, 15, 17], [6, 8, 10], [7, 24, 25]]), s = ri(8, 20); return [`The area of an isosceles trapezoid with slant height ${c} and bases ${s + 2 * a} and ${s} is ___`, A((s + a) * b)]; },
+ellipse: () => { const a = ri(2, 5), b = a + ri(1, 4), N = a * a * b * b; return gcd(a, b) > 1 ? null : [`The area of the ellipse ${a * a}x^{2} + ${b * b}y^{2} = ${N} is kπ. k = ___`, A(a * b)]; },
+focus: () => { const p = pick([1, 2, 3, 4, 5, 6]), k = ri(1, 9), t = ri(0, 1); return [t ? `The directrix of the parabola x^{2} = ${4 * p}(y − ${k}) is y = ___` : `The focus of the parabola x^{2} = ${2 * p}(y − ${k}) is (0, k). k = ___`, t ? A(k - p) : A(2 * k + p, 2)]; },
+xy3: () => { const s = ri(3, 9), p = ri(2, 9), g = flip(); return [`If xy = ${p} and x ${g ? '+' : '−'} y = ${s}, then x^{3} ${g ? '+' : '−'} y^{3} = ___`, A(g ? s ** 3 - 3 * s * p : s ** 3 + 3 * s * p)]; },
+xyF: () => { const x = ri(5, 15), y = ri(2, x - 1), g = flip(); return x + y > 22 ? null : [`If x = ${x} and y = ${y}, then (x ${g ? '−' : '+'} y)(x^{2} ${g ? '+' : '−'} xy + y^{2}) = ___`, A(g ? x ** 3 - y ** 3 : x ** 3 + y ** 3)]; },
+fogInv: () => { const a = ri(2, 9), b = ri(3, 17), k = ri(4, 40); return [`If f(x) = ${P([1, a, -b])} for x > 0, then f(f^{−1}(${k})) = ___`, A(k)]; },
+cong: () => { const p = pick([7, 11, 13, 17]), a = ri(2, 6), b = ri(1, 9), c = ri(2, p - 1); let x = 0; while (mod(a * x - b - c, p)) x++; return [`Find x, 0 ≤ x ≤ ${p - 1}, if ${a}x − ${b} ≅ ${c} (mod ${p}). ___`, A(x)]; },
+congP: () => { const p = pick([7, 11, 13]), r = ri(2, p - 1), k = ri(2, 3); let ok = false, v = 1; for (let i = 0; i < p; i++) { if (v === r) ok = true; v = v * 2 % p; } return ok ? [`If 2^{k} ≅ ${r} (mod ${p}), then 2^{${k}k} ≅ ___ (mod ${p})`, A(pmod(r, k, p))] : null; },
+limR: () => { const a = ri(2, 6), b = ri(-9, 9), k = ri(1, 4), t = ri(0, 2); if (!b || b === a) return null; if (t === 0) return [`\\lim{x → ${a}} ${f(P([1, 0, -a * a]), P([1, b - a, -a * b]))} = ___`, a + b ? A(2 * a, a + b) : A(0)].map((z, i) => i ? (a + b ? z : null) : z); if (t === 1) return [`\\lim{x → ${a}} ${f(P([1, b - a, -a * b]), P([1, -a]))} = ___`, A(a + b)]; return [`\\lim{x → ${a}} ${f(P([k + 1, -(k + 1) * a]), P([1, 0, -a * a]))} = ___`, A(k + 1, 2 * a)]; },
+limI: () => { const a = ri(2, 9), b = ri(2, 9), t = ri(0, 2), c = ri(1, 9); return [[`\\lim{x → ∞} ${f(P([a, c, 0]), P([b, 0, -c]))} = ___`, A(a, b)], [`\\lim{x → ∞} ${f(P([a, c]), P([b, 0, 1]))} = ___`, A(0)], [`\\lim{x → 0} ${f(`sin(${a}x)`, b + 'x')} = ___`, A(a, b)]][t]; },
+limS: () => { const a = ri(2, 5), k = ri(2, 6); return [`\\lim{x → ${a}} ${f(`${k} sin(x − ${a})`, `x^{2} − ${a * a}`)} = ___`, A(k, 2 * a)]; },
+der: () => { const c = [ri(1, 4), ri(-7, 8), ri(-9, 9), ri(1, 9)], x = ri(-3, 4), t = h > 1 && flip(); return c[1] && c[2] ? t ? [`If f(x) = ${P(c)}, then f ″(${neg(x)}) = ___`, A(6 * c[0] * x + 2 * c[1])] : [`If f(x) = ${P(c)}, then f ′(${neg(x)}) = ___`, A(3 * c[0] * x * x + 2 * c[1] * x + c[2])] : null; },
+derC: () => { const a = ri(2, 4), b = ri(1, 5) * pick([1, -1]), n = ri(2, 4), x = ri(-2, 3); return Math.abs(a * x + b) > 7 ? null : [`If f(x) = (${P([a, b])})^{${n}}, then f ′(${neg(x)}) = ___`, A(n * a * (a * x + b) ** (n - 1))]; },
+anti: () => { const k = ri(2, 9), a = ri(1, 6), v = ri(2, 15), b = a + ri(2, 6); return [`If f ′(x) = ${k} and f(${a}) = ${v}, then f(${b}) = ___`, A(v + k * (b - a))]; },
+tanS: () => { const a = ri(1, 4), b = ri(-8, 9), x = ri(-3, 5), c = ri(1, 9); return b ? [`The slope of the line tangent to f(x) = ${P([a, b, c])} at x = ${neg(x)} is ___`, A(2 * a * x + b)] : null; },
+tanY: () => { const a = ri(1, 2), b = ri(-7, 7), c = ri(1, 18), x = ri(2, 5); return b ? [`The y-intercept of the line tangent to y = ${P([a, b, c])} at x = ${x} is ___`, A(c - a * x * x)] : null; },
+asym: () => { const a = ri(2, 5), b = cop(2, 7, a), t = ri(0, 2); if (t === 0) return [`The graph of y = ${f(P([1, -(b + 1)]), P([a * a, 0, -b * b]))} has ___ asymptotes`, A(a === 1 ? 3 : 3)]; if (t === 1) return [`The graph of y = ${f(P([a, -b]), P([a * a, 0, -b * b]))} has ___ asymptotes`, A(2)]; return [`The graph of y = ${f(P([a, -b]), P([a * a, 0, -b * b]))} has a vertical asymptote of x = ___`, A(-b, a)]; },
+crit: () => { const r = ri(1, 4), s = r + ri(1, 4) * 2, t = ri(0, 2); const c = [1, -3 * (r + s) / 2, 3 * r * s, ri(1, 9)]; return [[`f(x) = ${P(c)} has a relative minimum at x = ___`, A(s)], [`f(x) = ${P(c)} has a relative maximum at x = ___`, A(r)], [`f(x) = ${P(c)} has a point of inflection at x = ___`, A(r + s, 2)]][t]; },
+maxV: () => { const a = ri(1, 4), q = ri(1, 5), c = ri(1, 9); if (h < 1 || flip()) { const p = ri(2, 5), u = ri(5, 19), w = ri(1, 4), hi = ri(3, 6); return u > p * w ? [`The maximum value of f(x) = ${f(P([p, u]), P([1, w]))} over the interval [0, ${hi}] is ___`, A(u, w)] : null; } return [`The maximum value of f(x) = ${P([-a, 2 * a * q, c])} is ___`, A(c + a * q * q)]; },
+integ: () => { const lo = ri(-2, 3), hi = lo + ri(2, h > 1 ? 4 : 5), t = ri(0, 3), a = ri(2, 6), b = ri(1, 9) * pick([1, -1]), I = `\\int{${neg(lo)}}{${hi}}`; if (t < 2) return [`${I} (${P([2 * a, b])}) dx = ___`, A(a * (hi * hi - lo * lo) + b * (hi - lo))]; if (t === 2) return [`${I} ${3 * (a - 1)}x^{2} dx = ___`, A((a - 1) * (hi ** 3 - lo ** 3))]; return [`${I} (${P([a, b])}) dx = ___`, A(a * (hi * hi - lo * lo) + 2 * b * (hi - lo), 2)]; },
+integH: () => { const t = ri(0, 3), a = ri(2, 5), b = ri(2, 4), c = ri(1, 3), d = ri(1, 4); return [[`\\int{0}{${b}}\\int{0}{${a}} xy dx dy = ___`, A(a * a * b * b, 4)], [`\\int{0}{${a}} (x − 1)^{2} dx = ___`, A((a - 1) ** 3 + 1, 3)], [`\\int{0}{${f('π', 2)}} ${a} cos x dx = ___`, A(a)], [`\\int{1}{${a * a}} ${f(c, '\\r{x}')} dx = ___`, A(2 * c * (a - 1))]][t]; },
+areaB: () => { const a = ri(2, 6); return flip() ? [`The area of the region bounded by y = x^{2} and y = ${a}x is ___`, A(a ** 3, 6)] : [`The area of the region bounded by y = ${a * a} − x^{2} and the x-axis is ___`, A(4 * a ** 3, 3)]; },
+decNeg: () => { const [t, n, d] = pick([['5.25', 21, 4], ['1.5', 3, 2], ['2.5', 5, 2], ['1.25', 5, 4], ['0.75', 3, 4], ['3.5', 7, 2], ['1.2', 6, 5], ['2.25', 9, 4]]), e = n > 9 ? 2 : pick([2, 3]); return [`(${t})^{−${e}} = ${FR}`, F(d ** e, n ** e)]; },
+repPow: () => { const [t, n, d] = pick([['0.444…', 4, 9], ['0.666…', 2, 3], ['1.333…', 4, 3], ['0.8333…', 5, 6], ['0.1666…', 1, 6], ['0.222…', 2, 9]]), e = pick([-2, -1, 2, 3]); return n ** 3 > 200 ? null : [`(${t})^{${neg(e)}} = ___`, e > 0 ? A(n ** e, d ** e) : A(d ** -e, n ** -e)]; },
+perm: () => { const w = pick(h < 1 ? ['TOPPS', 'PROPERS', 'LEVEL', 'SEVEN', 'ALGEBRA', 'TEXAS'.replace('X', 'XX'), 'RADII', 'STATE', 'MATRIX', 'DEGREE'] : ['REACHER', 'STATISTIC'.slice(0, 7), 'ALGEBRA', 'DIVISION'.slice(0, 7), 'SUCCESS', 'INTEGER', 'PROPERS', 'TANGENT', 'MAXIMUM']), c = {}; for (const x of w) c[x] = (c[x] || 0) + 1; return [`How many distinguishable permutations can be made using the letters ${[...w].join(', ')}? ___`, A(Object.values(c).reduce((a, x) => a / fact(x), fact(w.length)))]; },
+powProd: () => { const [a, b] = pick([[4, 5], [2, 5], [8, 5], [4, 25], [6, 5]]), n = ri(3, 4); return [`${a}^{${n}} × ${b}^{${n}} = ___`, A((a * b) ** n)]; },
+cubes4: () => { const a = pick([5, 6, 7, 8, 9]); return flip() ? [`${a}^{3} − ${a - 2}^{3} + ${a - 4}^{3} = ___`, A(a ** 3 - (a - 2) ** 3 + (a - 4) ** 3)] : [`1^{3} + 2^{3} + 3^{3} + … + ${a}^{3} = ___`, A((a * (a + 1) / 2) ** 2)]; },
+expEq: () => { const b = pick([2, 3, 5]), p = ri(2, 4), q = ri(2, 3), x = ri(2, 6); return p === q ? null : [`If ${b ** q}^{x} = ${b}^{${q * x + p}} ÷ ${b}^{${p}}, then x = ___`, A(x)]; },
+expEq2: () => { const [a, b, n, d] = pick([[8, 4, 2, 3], [27, 9, 2, 3], [16, 8, 3, 4], [4, 32, 5, 2], [9, 27, 3, 2], [25, 125, 3, 2], [32, 16, 4, 5]]), k = ri(1, 4); return [`If ${a}^{x} = ${b}^{${k}}, then x = ___`, A(n * k, d)]; },
+expXY: () => { const x = ri(1, 5), y = ri(1, 5), b = pick([2, 3]), c = b === 2 ? pick([3, 5]) : 2; return [`If ${b}^{x} × ${c}^{y} = ${b ** x * c ** y}, where x and y are integers, then x + y = ___`, A(x + y)]; },
+
+blankAdd: () => { const a = K || ri(210, 560), s = flip() ? 1 : -1; return [`___ ${s > 0 ? '−' : '+'} ${a} = ${Y}`, A(Y + s * a)]; },
+kAdd: () => { const a = K || ri(210, 560), b = K2 || ri(210, 560); return flip() ? [`${a} + ${b} + ${Y} = ___`, A(a + b + Y)] : [`${a} − ${Y} = ___`, A(a - Y)]; },
+kMul: () => { const a = K || ri(210, 560), b = pick(h > 1 ? [12, 13, 14, 15, 16, 125] : [11, 12, 13, 14, 15]); return [`${a} × ${b} = ___`, A(a * b)]; },
+kRem: () => { const n = +`${K || ri(210, 560)}${flip() ? Y : K2 || ri(210, 560)}`, d = pick([4, 8, 9, 11]); return [`${n} ÷ ${d} has a remainder of ___`, A(n % d)]; },
+kDiv: () => { const a = K || ri(210, 560), d = pick([4, 6, 7, 8, 9, 11]); return [`${a} ÷ ${d} = ${MX}`, X(a, d)]; },
+kSq: () => { const a = K || ri(210, 560), n = pick([99, 101, 102, 98]); return [`${a} × ${n} = ___`, A(a * n)]; },
+mulNear: () => { const a = K || ri(210, 560), b = a + pick([2, 4, 5, 6, 10]); return [`${a} × ${b} = ___`, A(a * b)]; },
+sq1k: () => { const k = pick([6, 7, 8, 12]), n = pick([1492, 1776, 2993, 5993, 3906, 1897, 2494]), c = pick([k * k, 8 * k]), g = flip(); return [`${n} × ${k} ${g ? '+' : '−'} ${c} = ___`, A(n * k + (g ? c : -c))]; },
+cntInt: () => { const t = flip(), a = t ? -ri(8, 30) : ri(110, 480), b = t ? ri(9, 40) : ri(900, 1700); return [`How many integers are greater than ${neg(a)} and less than ${b}? ___`, A(b - a - 1)]; },
+intF37: () => { const n = pick([111, 222, 333, 444, 555, 666]), k = pick([1, 2, 3, 4]); return [`${n} × ${f(k, 37)} = ___`, A(n * k, 37)]; },
+ddiv: () => { const a = pick([24, 30, 36, 45, 48, 60]), [t, n, d] = pick([['0.8', 4, 5], ['0.75', 3, 4], [f(2, 3), 2, 3], [f(2, 5), 2, 5], [m(1, 1, 5), 6, 5], [m(4, 1, 2), 9, 2], ['1.5', 3, 2]]); return [`${a} ÷ ${t} = ___`, A(a * d, n)]; },
+subRecip: () => { const b = pick([2, 3, 4, 5]); return [`${f(1, b ** 3)} − ${f(1, b * b)} − ${f(1, b)} = ___`, A(1 - b - b * b, b ** 3)]; },
+oooN: () => { const a = 2 * ri(5, 15), b = ri(2, 5), c = b + 2, d = ri(2, 4), e = ri(5, 30); return [`${a} ÷ (${b} − ${c}) × ${d} + ${e} = ___`, A(-a / 2 * d + e)]; },
+pctPct: () => { const [p, n, d] = pick([['37.5', 3, 8], ['62.5', 5, 8], [m(33, 1, 3), 1, 3], ['12.5', 1, 8]]), q = pick([20, 25, 50, 75]), k = pick([16, 24, 48, 64, 96, 15]); return [`${q}% of ${p}% of ${k} is ___`, A(q * n * k, 100 * d)]; },
+pctLess: () => { const a = ri(3, 9), b = a + ri(1, 5), g = flip(); return g ? [`${m(a, 1, 2)} is what percent less than ${m(b, 1, 2)}? ___ %`, A(200 * (b - a), 2 * b + 1)] : [`${m(b, 1, 2)} is what percent more than ${m(a, 1, 2)}? ___ %`, A(200 * (b - a), 2 * a + 1)]; },
+digitB: () => { const B = ri(4, 9), x = ri(1, 9), y = ri(1, 9), v = B * 100 + x * 10 + y - (y * 100 + x * 10 + B); return v > 0 ? [`Find the digit B > 0 such that B${x}${y} − ${y}${x}B = ${v}. ___`, A(B)] : null; },
+expA: () => { const a = ri(3, 9), b = ri(2, 5), c = ri(3, 12), k = a - b - c; return [`If A^{${a}} × A^{−${b}} ÷ A^{${c}} = A^{k} and A > 1, then k = ___`, A(k)]; },
+expB: () => { const a = ri(3, 6), b = ri(2, 4), c = ri(3, 8), k = 2 * a + 3 * b - c; return [`If 4^{${a}} × 8^{${b}} ÷ ${2 ** c} = 2^{k}, then k = ___`, A(k)]; },
+expK: () => { const [a, r, p, v] = pick([[4, 2, 2, 256], [8, 2, 3, 128], [9, 3, 2, 243], [4, 2, 2, 512], [16, 2, 4, 64], [27, 3, 3, 81], [4, 2, 2, 128]]), c = ri(2, 4); return [`If ${a}^{${c}x} = ${v}, then x = ___`, A(Math.round(Math.log(v) / Math.log(r)), p * c)]; },
+sumDif: () => { const x = ri(-3, 12), y = ri(2, 9), g = flip(); return [`If x + y = ${x + y} and x − y = ${neg(x - y)}, then ${g ? 'x^{2} + y^{2}' : 'xy'} = ___`, A(g ? x * x + y * y : x * y)]; },
+diffQ: () => { const a = ri(3, 12), b = a + ri(1, 5), g = flip(); return g ? [`(${a}^{3} − ${b}^{3}) ÷ (${a} − ${b}) = ___`, A(a * a + a * b + b * b)] : [`(${a}^{3} + ${b}^{3}) ÷ (${a} + ${b}) = ___`, A(a * a - a * b + b * b)]; },
+remC: () => { const a = pick([2, 3, 5]), b = pick([5, 6, 7]), c = ri(2, 9), d = pick([7, 8, 9, 10]); return a === b ? null : [`(${a}^{5} + ${b}^{5} − ${c}) ÷ ${d} has a remainder of ___`, A(mod(a ** 5 + b ** 5 - c, d))]; },
+remBase: () => { const b = pick([6, 7, 8]), n = ri(b ** 3, Math.min(b ** 4 - 1, 2600)), k = ri(3, b - 1); return [`${base(n, b)}_{${b}} ÷ ${k}_{${b}} has a remainder of ___`, A(n % k)]; },
+factQ: () => { const a = ri(4, 6), t = pick([[`(3! × ${a + 1}!) ÷ (${a}! × 4!)`, a + 1, 4], [`(2! × 3! × ${a}!) ÷ (4! × ${a + 1}!)`, 1, 2 * (a + 1)], [`(${a + 2}! − ${a + 1}!) ÷ ${a}!`, (a + 1) * (a + 1), 1]]); return [`${t[0]} = ___`, A(t[1], t[2])]; },
+fibMiss: () => { const s = [ri(1, 6), ri(2, 11)]; while (s.length < 11) s.push(s.at(-1) + s.at(-2)); return [`${s.map((x, i) => i === 7 ? 'm' : i === 9 ? 'n' : x).join(' + ')} = ___ (each term is the sum of the two before it)`, A(s.reduce((a, b) => a + b))]; },
+interSeq: () => { const a = ri(1, 9), d = ri(1, 7), b = ri(-3, 12), e = pick([-4, -3, 3, 4, 5, 6]); if (d === e) return null; const s = []; for (let i = 0; i < 5; i++) s.push(a + d * i, b + e * i); const j = ri(5, 7); return [`Two sequences alternate: ${s.slice(0, 9).map((x, i) => i === j ? 'k' : neg(x)).join(', ')}, …  k = ___`, A(s[j])]; },
+triTele: () => { const n = ri(6, 14), k = n * (n + 1) / 2, g = flip(); return g ? [`If ${f(1, 3)} + ${f(1, 6)} + ${f(1, 10)} + ${f(1, 15)} + … + ${f(1, 'n')} = ${f((n - 1) / gcd(n - 1, n + 1), (n + 1) / gcd(n - 1, n + 1))}, then n = ___`, A(k)] : [`(${f(1, 3)} + ${f(1, 6)} + ${f(1, 10)} + … + ${f(1, k)}) × ${(n + 1) * 9} = ___`, A(9 * (n - 1))]; },
+surdM: () => { const k = pick([2, 3, 5, 6, 7]), a = ri(1, 4), b = ri(2, 5); return a === b ? null : [`\\r{${k * a * a}} × \\r{${k * b * b}} = ___`, A(k * a * b)]; },
+nestR: () => { const c = ri(2, 4), a = ri(2, 12), b = ri(2, 9), r2 = c * c - a, u = flip(); const y = u ? r2 : a - c * c; if (y < 1) return null; const z = y * y - b; if (z < 1) return null; return [`If \\r{${a} ${u ? '+' : '−'} \\r{${b} + \\r{x}}} = ${c}, then x = ___`, A(z * z)]; },
+baseB: () => { const b = pick([6, 7, 8, 9]), x = ri(b * b + 1, 3 * b * b), y = ri(b * b, 4 * b * b); return x === y ? null : [`If ${base(x, b)}_{b} = ${x}, then ${base(y, b)}_{b} = ___ _{10}`, A(y)]; },
+cplxD: () => { const a = ri(2, 9), b = ri(2, 21), c = ri(1, 4), t = pick(['a', 'b', 'a + b']); const re = [b, c], im = [-a, c]; return [`Let (${a} + ${b}i) ÷ ${c > 1 ? c : ''}i = a + bi. Find ${t}. ___`, t === 'a' ? A(...re) : t === 'b' ? A(...im) : A(b - a, c)]; },
+cplxS: () => { const a = ri(2, 8), b = ri(1, 7), s = flip() ? 1 : -1; return a <= b ? null : [`Let (a ${s > 0 ? '+' : '−'} ${b > 1 ? b : ''}i)^{2} = ${neg(a * a - b * b)} ${s > 0 ? '+' : '−'} ${2 * a * b}i. Find a. ___`, A(a)]; },
+det3: () => { const a = Array.from({ length: 9 }, () => ri(0, h > 1 ? 7 : 5)); a[1] = 0; if (!a[0] || !a[2]) return null; const d = a[0] * (a[4] * a[8] - a[5] * a[7]) + a[2] * (a[3] * a[7] - a[4] * a[6]); return [`\\dett{${a.slice(0, 3)};${a.slice(3, 6)};${a.slice(6)}} = ___`, A(d)]; },
+detAB: () => { const a = [1, ri(1, 4), ri(1, 4), ri(1, 5)], b = [ri(1, 5), ri(1, 4), ri(1, 4), ri(1, 5)]; return [`Let A = \\mat{${a.slice(0, 2)};${a.slice(2)}} and B = \\mat{${b.slice(0, 2)};${b.slice(2)}}. The determinant of AB is ___`, A((a[0] * a[3] - a[1] * a[2]) * (b[0] * b[3] - b[1] * b[2]))]; },
+matK: () => { const p = ri(1, 4), q = ri(2, 6), x = ri(-3, 5), k = ri(2, 9); return [`\\mat{1,${p};${q},${q + 2}} × \\mat{${neg(x)},1;k,2} = \\mat{${neg(x + p * k)},${1 + 2 * p};${neg(q * x + (q + 2) * k)},${3 * q + 4}}. k = ___`, A(k)]; },
+trigDD: () => { const [t, v] = pick([[f('π', 3), .5], [f('2π', 3), -.5], [f('π', 6), null], ['π', -1]]), k = pick([2, 4]); if (v === null) return [`Let f(x) = ${k} sin x. Find f ″(${t}). ___`, A(-k, 2)]; return [`Let f(x) = ${k} cos x. Find f ″(${t}). ___`, A(-k * v * 2, 2)]; },
+domR: () => { const a = ri(2, 5), b = ri(1, 13), c = ri(2, 5), d = ri(5, 19); return b / a >= d / c ? null : [`The domain of f(x) = ${f(`\\r{${a}x − ${b}}`, `\\r{${d} − ${c}x}`)} is w ≤ x < y. Find w + y. ___`, A(b * c + d * a, a * c)]; },
+circE: () => { const r2 = ri(1, 5), v = pick(['x', 'y']); return [`The area of the circle x^{2} + y^{2} = ${2 * r2}${v} is kπ. k = ___`, A(r2 * r2)]; },
+cofQ: () => { const t = ri(95, 170); return [`If cos(${t}°) = sin(A) and 180° < A < 270°, then A = ___ °`, A(90 + t)]; },
+dirX: () => { const k = pick([1, 2, 4, 8]), c = ri(1, 6), t = flip(); return [`The ${t ? 'directrix' : 'focus'} of the parabola ${k > 1 ? k : ''}x = y^{2} − ${c * k} ${t ? 'is x = ___' : 'is (x, 0). x = ___'}`, A(-4 * c + (t ? -k : k), 4)]; },
+logMix: () => { const [a, x, p] = pick([[2, 32, 5], [2, 16, 4], [3, 81, 4], [2, 64, 6]]), [b, y, q] = pick([[5, 25, 2], [7, 49, 2], [6, 6, 1], [3, 9, 2]]), c = pick([2, 3, 4]); return [`If log_{${a}} ${x} − log_{${b}} ${y} = log_{${c}} x, then x = ___`, A(c ** (p - q))]; },
+diagPar: () => { const a = ri(4, 12), b = a + ri(1, 6); return [`The sum of the squares of the diagonals of a parallelogram with side lengths ${a} and ${b} is ___`, A(2 * (a * a + b * b))]; },
+midDec: () => { const n = 4 * ri(10, 30), [t, p, q] = pick([['26.25', 105, 4], [m(102, 1, 2), 205, 2], ['12.75', 51, 4], ['22.5', 45, 2], ['37.5', 75, 2]]); return [`${t} × ${n} = ___`, A(p * n, q)]; },
+triCon: () => { const n = ri(8, 19); return [`t and n are consecutive triangular numbers with t < n and t + n = ${n * n}. t = ___`, A(n * (n - 1) / 2)]; },
+sKR: () => { const a = pick([K || 330, Y, 300, ri(31, 98)]), b = pick([2, 5, 7, 15, 20]), c = pick([3, 6, 8, 11, 24]); return [`${a} × (\\r{${b}} + \\r{${c}}) = ___`, E(a * (Math.sqrt(b) + Math.sqrt(c)))]; },
+sRtRt: () => { const a = ri(210, 980), b = ri(210, 980); return [`\\r{${a}} × \\r{${b}} = ___`, E(Math.sqrt(a * b))]; },
+sRepSq: () => { const [t, v] = pick([['0.2525…', 25 / 99], ['0.3636…', 4 / 11], ['0.1212…', 4 / 33], ['0.1666…', 1 / 6]]), n = ri(8, 30) * 50; return [`(${t} × ${n})^{2} = ___`, E((v * n) ** 2)]; },
+sPowF: () => { const t = pick([['12^{5} ÷ 6^{3} ÷ 3^{2}', 12 ** 5 / 216 / 9], ['125^{2} ÷ 25^{3} × 5^{5}', 3125], ['5^{3} ÷ 4! × 3^{5} ÷ 2!', 125 / 24 * 243 / 2], ['7^{4} ÷ 3! × 2^{5}', 2401 / 6 * 32], ['15^{4} ÷ 9^{2} × 2^{3}', 5000]]), k = ri(1, 6); return [`${k > 1 ? k + ' × ' : ''}${t[0]} = ___`, E(k * t[1])]; },
+sHemi: () => { const r = ri(5, 14) + pick([0, .2, .5]); return [`The total surface area of a hemisphere with a radius of ${r} is ___`, E(3 * Math.PI * r * r)]; },
+sPi: () => { const a = pick([5, 10, 20]), b = pick([2, 3]); return [`(${a}π^{2} − 1)^{${b}} = ___`, E((a * Math.PI ** 2 - 1) ** b)]; },
+/* ---------- starred ---------- */
+sMul: () => { const a = ri(120, 420), b = ri(120, 420), c = ri(90, 240); return pick([[`${a} × (${b} + ${c}) = ___`, E(a * (b + c))], [`${a * 41} + (${b} × ${c}) = ___`, E(a * 41 + b * c)], [`${a} × ${b} = ___`, E(a * b)]]); },
+sAdd: () => { const a = ri(1500, 9800), b = ri(12000, 29000), c = ri(1500, 9900); return pick([[`${a} + ${b} − ${c} = ___`, E(a + b - c)], [`${Y} + ${a} + ${c} + ${ri(210, 980)} = ___`]]).map((v, i, z) => v) && (() => { const d = ri(210, 980); return flip() ? [`${a} + ${b} − ${c} = ___`, E(a + b - c)] : [`${Y} + ${a} + ${c} + ${d} = ___`, E(Y + a + c + d)]; })(); },
+sMix: () => { const a = ri(61, 88), b = ri(61, 88); return [`${a} × ${b} + ${Y} = ___`, E(a * b + Y)]; },
+s2Mul: () => { const a = ri(410, 690), b = ri(210, 390), c = ri(210, 440), d = ri(210, 390); return a * b - c * d < 40000 ? null : [`${a} × ${b} − ${c} × ${d} = ___`, E(a * b - c * d)]; },
+sSqP: () => { const a = ri(21, 34), b = ri(21, 39); return [`(${a} × ${b})^{2} = ___`, E((a * b) ** 2)]; },
+sDiv: () => { const t = K && rnd() < .7, a = t ? +`${K2}${pick([K, Y])}` : ri(h > 1 ? 300000 : 120000, 890000), b = t ? K : ri(121, h > 1 ? 890 : 420); return [`${a} ÷ ${b} = ___`, E(a / b)]; },
+sSqM: () => { const a = ri(410, 950) * 100, b = ri(210, 580); return [`\\r{${a} × ${b}} = ___`, E(Math.sqrt(a * b))]; },
+sSqrt: () => { const n = K && rnd() < .7 ? +`${K}${pick([K2, Y])}` : ri(h > 1 ? 1200000 : 52000, h > 1 ? 9800000 : 890000); return [`\\r{${n}} = ___`, E(Math.sqrt(n))]; },
+sSqSq: () => { const a = ri(11, 19), b = ri(61, 96); return [`${a}^{2} × ${b}^{2} = ___`, E((a * b) ** 2)]; },
+sTri: () => { const a = ri(26, 158), b = ri(34, 158), c = ri(42, 88); return [`${a} × ${b} × ${c} = ___`, E(a * b * c)]; },
+sCbrt: () => { const n = K && rnd() < .7 ? +pick([`${K}${Y}`, `${K}${K2}${Y}`]) : ri(300000, h > 1 ? 680000000 : 9800000); return [`\\c{${n}} = ___`, E(Math.cbrt(n))]; },
+sSum2: () => { const a = ri(195, 205), b = ri(41, 49), c = ri(395, 405); return [`${a} × ${b} + ${c} × ${2 * b} = ___`, E(a * b + c * 2 * b)]; },
+sGalIn: () => { const n = ri(110, 690); return [`${n} gallons = ___ cubic inches`, E(231 * n)]; },
+sInGal: () => { const n = ri(110000, 890000); return [`${n} cubic inches = ___ gallons`, E(n / 231)]; },
+sCyc: () => { const [t, v] = pick([['428571', 428571], ['285714', 285714], ['142857', 142857], ['571428', 571428], ['285.71', 285.71], ['833.33', 833.33], ['5714.28', 5714.28], ['1666.66', 1666.66], ['3333.33', 3333.33], ['1111.11', 1111.11]]), k = ri(4, 13) * 7; return [`${t} × ${k} = ___`, E(v * k)]; },
+sPow: () => { const t = pick([['(2.718)^{5}', 2.718 ** 5], ['(3.1416)^{4}', 3.1416 ** 4], ['(2.718)^{6}', 2.718 ** 6], ['(1.414)^{14}', 1.414 ** 14], ['(1.732)^{12}', 1.732 ** 12], ['(2.236)^{8}', 2.236 ** 8]]), k = ri(1, 9); return [`${k > 1 ? k + ' × ' : ''}${t[0]} = ___`, E(k * t[1])]; },
+sRad: () => { const n = ri(12, h > 0 ? 910 : 90); return [`${n} radians = ___ degrees`, E(n * 180 / Math.PI)]; },
+sRoots: () => { const a = ri(14, 88) * 100, b = ri(12, 88) * 100; return [`\\r{${a}} × \\c{${b}} = ___`, E(Math.sqrt(a) * Math.cbrt(b))]; },
+sRootN: () => { const a = ri(14, 88) * 100, b = ri(121, 480); return [`\\r{${a}} × ${b} = ___`, E(Math.sqrt(a) * b)]; },
+sRoots3: () => { const a = pick([200, 300, 500, 800]), b = pick([300, 500, 700, 900]), c = ri(41, 88) * 100; return [`\\r{${a}} × \\c{${b}} × \\c{${c}} = ___`, E(Math.sqrt(a) * Math.cbrt(b) * Math.cbrt(c))]; },
+sCoP: () => { const p = pick([3, 5, 7]), a = ri(9, 28); return [`${a ** 2 + ri(1, 9)}^{${f(p, 2)}} = ___`].map(q => { const n = +q.match(/^\d+/)[0]; return n ** (p / 2) > 3e6 ? null : [q, E(n ** (p / 2))]; })[0]; },
+sGalOz: () => { const n = ri(110, 690); return [`${n} gallons = ___ ounces`, E(128 * n)]; },
+sSphere: () => { const r = ri(5, 21), t = flip(); return [`The radius of a sphere is ${r}. The ${t ? 'surface area' : 'volume'} is ___`, E(t ? 4 * Math.PI * r * r : 4 / 3 * Math.PI * r ** 3)]; },
+sCone: () => { const r = ri(4, 13), H = ri(7, 24); return [`The volume of a cone with a diameter of ${2 * r} and a height of ${H} is ___`, E(Math.PI * r * r * H / 3)]; },
+sCirc: () => { const c = ri(80, 460); return [`The area of a circle with a circumference of ${c} is ___`, E(c * c / 4 / Math.PI)]; },
+sYd: () => { const n = ri(1100, 2900); return [`${n} yards = ___ inches`, E(36 * n)]; },
+sMph: () => { const n = ri(45, 980); return flip() ? [`${n} miles per hour = ___ feet per second`, E(n * 22 / 15)] : [`${n} miles per hour = ___ feet per minute`, E(n * 88)]; },
+sMile: () => { const w = ri(2, 9), [a, b] = pick([[5, 8], [3, 8], [7, 16], [9, 16], [5, 16]]); return [`${m(w, a, b)} miles = ___ feet`, E((w + a / b) * 5280)]; },
+sRep: () => { const [t, v] = pick([['0.1777…', 8 / 45], ['0.2727…', 3 / 11], ['8.8888…', 80 / 9], ['0.4545…', 5 / 11], ['0.41666…', 5 / 12], ['0.3888…', 7 / 18], ['0.58333…', 7 / 12], ['0.1818…', 2 / 11]]), a = ri(21, 98), b = ri(12, 48) * 10; return pick([[`${t} × ${a} × ${b} = ___`, E(v * a * b)], [`${t} × ${(a / 10).toFixed(1)} × 10^{4} = ___`, E(v * a * 1000)], [`${t} × ${b * 1000} ÷ 0.111… = ___`, E(v * b * 9000)]]); },
+sPct: () => { const [t, v] = pick([['93.75', .9375], ['62.5', .625], ['87.5', .875], ['31.25', .3125], ['56.25', .5625], ['8.333', .08333]]), n = ri(12000, 98000); return [`${t}% of ${n} = ___`, E(v * n)]; },
+sCubeD: () => { const n = pick([Y, ri(480, 1020)]); return [`${n + 1}^{3} − ${n}^{3} = ___`, E((n + 1) ** 3 - n ** 3)]; },
+sCube: () => { const n = ri(210, 680); return [`${n}^{3} = ___`, E(n ** 3)]; },
+sLn: () => { const [t, v] = pick([['ln 1000', Math.log(1000)], ['ln 100', Math.log(100)], ['ln 100000', Math.log(1e5)]]), n = pick([3, 4]); return [`(${t})^{${n}} = ___`, E(v ** n)]; },
+sVara: () => { const t = flip(), n = t ? ri(12000, 48000) : ri(2, 9); return t ? [`36 varas = 100 feet, so ${n} varas = ___ yards`, E(n * 100 / 108)] : [`1 league = 4428 acres, so ${m(n, 3, 4)} leagues = ___ acres`, E((n + .75) * 4428)]; },
+sRt4: () => { const a = ri(24, 58), k = ri(11, 29); return [`\\r{${a} × ${a + 1} × ${a + 2} × ${a + 3}} ${k % 2 ? '× ' + k : '+ ' + k} = ___`, E(Math.sqrt(a * (a + 1) * (a + 2) * (a + 3)) * (k % 2 ? k : 1) + (k % 2 ? 0 : k))]; },
+};
+
+const TRI = {
+  money: () => { const a = ri(410, 440), b = ri(420, 450), c = ri(2010, 2060), d = n => '$' + (n / 100).toFixed(2); return [[`${d(a)} + ${d(b)} + ${d(c)} = $ ___`, A(a + b + c, 100)], [`${d(c)} − ${d(b)} + ${d(a)} = $ ___`, A(c - b + a, 100)], [`${d(c)} − ${d(a)} − ${d(b)} = $ ___`, A(c - a - b, 100)]]; },
+  pct: () => { const n = pick([48, 64, 72, 96, 120, 144]); return shuf([[12.5, '%'], [75, '%'], [62.5, '%'], [37.5, '%'], [150, '%']]).slice(0, 3).map(([p]) => [`${p}% of ${n} = ___`, A(p * n * 10, 1000)]); },
+  pints: () => { const c = pick([24, 32, 36, 44]), n = ri(13, 17); return [[`${n} pints at ${c}¢ per pint cost $ ___`, A(n * c, 100)], [`${n + 2} pints at ${c}¢ per pint cost $ ___`, A((n + 2) * c, 100)], [`${m(ri(6, 6) + 2, 1, 2)} pints at ${c}¢ per pint cost $ ___`, A(17 * c, 200)]]; },
+  pctUp: () => { const n = pick([320, 480, 640, 780, 860]); return [[`$${n} increased by 5% is $ ___`, A(n * 105, 100)], [`$${n} decreased by 5% is $ ___`, A(n * 95, 100)], [`$${n} increased by 5% and then decreased by 5% is $ ___`, A(n * 9975, 10000)]]; },
+  base: () => { const b = pick([6, 7, 8, 9]), x = ri(b * b * 2, b ** 3 - 1), y = ri(b + 2, b * b - 1), z = ri(b + 2, b * b - 1), B = n => `${base(n, b)}_{${b}}`; return [[`${B(x)} − ${B(y)} + ${B(z)} = ___ _{${b}}`, S(base(x - y + z, b))], [`${B(x)} + ${B(y)} − ${B(z)} = ___ _{${b}}`, S(base(x + y - z, b))], [`${B(x)} + ${B(y)} + ${B(z)} = ___ _{${b}}`, S(base(x + y + z, b))]]; },
+  mixd: () => { const a = ri(101, 128), b = ri(12, 19), c = ri(21, 29); return [[`${a} − ${m(b, 1, 2)} − ${c}.25 = ___`, A(4 * a - 4 * b - 2 - 4 * c - 1, 4)], [`${a}.5 − ${m(b, 1, 4)} + ${c} = ___`, A(4 * a + 2 - 4 * b - 1 + 4 * c, 4)], [`${m(a, 1, 4)} + ${b}.5 + ${c} = ___`, A(4 * a + 1 + 4 * b + 2 + 4 * c, 4)]]; },
+};
+const TRI_AT = { money: [11, 17], pct: [12, 17], pints: [31, 37], pctUp: [51, 67], base: [42, 57], mixd: [21, 57] };
+
+const CHART = Object.fromEntries(Object.entries({
+  1: `add4 sub3 subNeg addsub yearMul divInt divMix divChain decFrac pctFrac fracPct fracMul fracDiv fracAdd recipSum intDivMix decDivMix fracInt halfMul mixSub decSub decAdd
+    sq2 sq5 ooo ooo2 oooN dist distSq near2k sq1 sq1k mstep m25 mTen mCross mPM mRev m2 m45 m15 m225 m50 m95 m13 m101 m111 m1111 m251 yr17 d11 d101 near100 near100b sq3 cons2 sqPair sqTri dsq2 dsqK
+    comp sameF mixSq mixGen intFrac intFrac2 intFracUp intF37 ddiv subRecip midDec kAdd kMul kRem kDiv kSq mulNear words
+    lcm2 lcm3 gcd2 gcd3 pctNice pctOf pctEq pctIs pctPlus pctMore pctLess pctPct sumN sumOdd sumEven sumAP sum5 serDiv meanF rangeMode remD remEx
+    primeDivL primeDivS primeDivN primeNext primeSum ndiv sdiv odiv rdiv copr multCount notDiv cntInt eggs price save tax interest romanA romanOp cmp cmpDec unitLen unitVol unitHard temp
+    sMul sAdd sMix s2Mul sSqP sDiv sSqSq sTri sSum2 sGalIn sInGal sGalOz sCyc sYd sMph sMile sPct sVara`,
+  21: `powMix cube15 cu3 cube1 diffQ expSq subst sq9 perfQ fsum xyF consec speed venn recip absEq prop splitR sqrtE cbrtE rootsSq surdS surdM sqrtEq nestR round10 setN setAB setSub
+    baseTo10 baseFrom10 baseAB blankAdd lin linK meanK mn digitB digitK units sys sys2 dsq sumProd sumDif repF repF3 repMul repSum remBr rem2 remN remC sqArea scale triSeq seqK seqPQ interSeq apN
+    quadRoot sqEq disc0 discr sSqM sSqrt sCbrt sPow sRoots sRootN sRoots3 sCirc sRep sCubeD sCube sRt4 sKR sRtRt sRepSq sPi`,
+  41: `expX expAdd expA expB expK expEq expEq2 expXY negPow negExp negHalf ratExp surdP recip3 decNeg repPow powProd remPow remPow2 pyth slope slopeK perp midpt reflect distPt yInt diag polyAng ineq ineqS absLe
+    triIneq trap euler diagPar vary vary2 work geo geoF tele triTele altSq fib fibMiss cubes4 cplx cplxP cplxA cplxI cplxD cplxS logF logS logB logMix facto factoK factoN factQ nCr2 nPr chairs circ perm subsets subLE digSum
+    prob dice odds coins vertex axis focus dirX ellipse circE coef binC binS baseOp baseSub basePow baseSq baseB remBase primeRoots cubicP cubic2 quadPQ quadSq harm harmC geoMean polyN polyS triCon xy3 sCoP sPowF sLn`,
+  61: `prism cubeV cone gint remTh remThF trigInv trigS trigV trigId trigCo trigCsc cofQ radDeg amp det detR det3 detAB matE matK vec compos composL baseDec baseRep baseRep2 baseD10 polar polarS sRad sSphere sCone sHemi`,
+  71: `cong congP limR limI limS der derC trigDD anti tanS tanY asym crit maxV integ integH areaB domR invF invAB fogInv`,
+}).flatMap(([n, t]) => t.trim().split(/\s+/).map(x => [x, +n])));
+const section = n => n < 21 ? 1 : n < 41 ? 21 : n < 61 ? 41 : n < 71 ? 61 : 71;
+const allowed = (t, n) => CHART[t] <= n;
+
+/* Slot plans. VCM tests keep nearly the same problem in the same place every year, so each number has its own short list. The chart still wins. */
+const VCM = `add4 sub3 addsub|subNeg add4 subNeg|decDivMix divInt decFrac intDivMix|fracMul intDivMix sq2 dist|fracInt halfMul decAdd fracDiv|ooo ooo2 pctFrac fracAdd|sq2|ooo dist decSub|dist m25 divChain unitLen|*sMul sAdd sMix
+m2 mTen mCross mixSub|lcm2 gcd2 m50|mTen mCross mPM m2|pctNice sumN m45 cmp|unitLen primeDivL sumOdd|eggs pctEq primeDivL tax|m225 sumOdd remEx m15|dsq2 dsqK pctOf|m45 distSq serDiv meanF|*s2Mul sSqP sDiv sMul
+remD remD pctEq|primeDivN primeDivS lcm3 ndiv repF|repMul repF expSq setSub|m2 d11 interest pctPlus comp|unitVol unitVol sq9 primeDivS|lin meanF m95 sqTri|near100b baseTo10 baseFrom10 fsum|comp perfQ near100|sq5 quadRoot d101 baseTo10|*sSqrt sSqrt sSqSq
+baseTo10 near2k yr17 setSub odiv|d101 sq5 subst sys primeNext|ndiv odiv remD sameF|cube1 cube1 cube1 sqArea|consec sys dsq sumProd|rootsSq sameF comp sdiv sq1|sumEven surdS seqPQ xyF remN|remBr remBr copr repMul|fracPct triSeq venn setN|*sDiv sTri sSum2 sGalIn
+near100 expSq negExp rem2 dsq2|yInt rem2 quadPQ|cons2 primeRoots quadRoot cubicP|binC binC ndiv|nCr2 near100 m111 basePow|vary vary polyAng remPow2|baseOp basePow diag mn|cubicP negHalf quadPQ negPow|repSum sqrtEq absEq|*sCyc sCyc sPow sRep
+ineq repSum euler polyN|mn mn baseOp|cplx cplx apN|prob geo sqPair recip3|intFrac m111 m1111 polyAng|surdP logF logS|vertex vertex factoN ndiv|altSq altSq|geoF notDiv remPow altSq|*sRoots sRootN sRoots3 sDiv
+facto factoK facto prism|remTh remTh facto|harm harm trigId|surdS cplxA nPr surdM|baseDec remPow polyAng trigV|intFrac2 intFracUp intFrac triIneq|compos compos surdS amp|cplxP triIneq baseSq detR geoMean|trigInv trigS surdS logF|*sGalOz sSphere sYd sRad
+det baseAB ellipse xy3|limR limS trigCsc baseRep|cong polarS tanS tanY|anti asym limR|tanY xy3 invF trap|integ|decNeg remPow baseRep2 cubes4|maxV perm crit|xy3 baseRep2 polyN discr polyS|*sRep sRep sRep sCubeD`;
+
+/* UIL tests move problem types around inside each band of the sequencing chart. type:district,regional,state weights */
+const UIL = {
+  1: 'addsub:3,2,2 mstep:2,3,3 yearMul:2,2,1 divInt:2,1,1 divMix:2,2,2 m25:2,1,1 sum5:1,2,1 fracAdd:3,3,3 dist:2,1,1 mixSub:2,2,2 decFrac:3,2,2 pctFrac:2,2,3 sq2:2,2,2 ooo2:2,1,0 ooo:1,2,3 m2:1,2,2 decSub:1,1,1 blankAdd:3,1,1 kAdd:3,3,2 kDiv:2,2,1 intF37:1,2,2 ddiv:2,2,2 kMul:1,1,1 decAdd:1,0,0 intDivMix:1,2,2 fracDiv:1,1,1',
+  2: 'romanA:3,2,1 cmpDec:2,2,2 cmp:1,2,2 unitVol:2,1,1 fracAdd:2,2,2 remD:2,1,1 recip:2,2,3 fracPct:1,2,2 pctIs:1,2,2 lcm2:2,1,1 repF:1,2,3 meanF:2,1,1 powMix:2,2,2 sumAP:1,2,2 unitLen:2,2,1 intF37:1,2,2 ddiv:1,2,2 kRem:2,1,1 oooN:1,2,2 romanOp:1,2,2',
+  3: 'romanA:2,1,0 romanOp:2,3,3 lcm2:2,2,1 gcd2:2,2,2 gcd3:0,1,2 lcm3:1,2,1 pctNice:3,2,2 pctIs:2,2,2 pctPlus:2,2,2 recipSum:2,2,2 mTen:3,1,1 m2:2,2,3 m15:2,2,1 meanF:2,1,2 rangeMode:1,1,1 sumAP:2,2,3 remEx:1,2,3 remD:2,1,1 tax:2,1,0 price:2,1,1 save:1,1,1 primeSum:1,2,1 primeNext:2,1,1 cube15:2,2,2 odiv:1,2,2 mixSub:2,2,2 cmp:1,1,2 unitHard:0,1,2 near100:2,1,1 cbrtE:0,2,2 distSq:1,2,2 eggs:1,0,0 kRem:2,2,3 kMul:2,3,2 oooN:2,2,2 cntInt:1,2,1 subRecip:1,2,2 pctPct:2,1,1 midDec:1,2,3 cbrtE:2,1,0 ddiv:1,2,1 odiv:1,1,1 sdiv:1,2,2 copr:0,1,1 comp:1,1,2 dsqK:1,2,2',
+  4: 'sq5:3,2,2 mRev:2,2,1 perfQ:3,3,3 baseTo10:2,2,3 baseFrom10:3,3,2 repF:3,2,1 repF3:1,2,3 repMul:1,2,2 setN:2,2,1 setAB:2,2,1 interest:2,1,2 speed:2,1,1 pctEq:2,3,2 lin:2,1,0 linK:1,1,0 subsets:2,1,1 subLE:0,1,2 mCross:2,1,0 m2:1,2,2 m13:1,2,2 near100:1,1,1 disc0:1,2,2 discr:2,1,1 comp:2,2,2 sameF:1,2,3 mixGen:1,2,3 mixSq:1,2,3 words:2,2,3 remEx:2,1,1 remBr:1,2,2 rootsSq:1,1,1 sqrtE:1,2,2 ratExp:1,3,2 expX:1,2,2 slope:1,1,2 vary:1,1,0 meanK:1,2,1 cbrtE:2,2,2 unitHard:1,2,2 splitR:1,2,1 near2k:1,1,1 decFrac:0,0,0 quadRoot:2,1,1 lcm3:1,0,0 expA:2,1,2 digitB:2,1,1 kMul:1,2,2 sq1k:2,2,2 sumDif:1,2,2 midDec:1,1,1 pctPct:1,1,1 recip:2,2,2 powMix:1,1,1 cube15:2,2,2 lin:1,1,1 surdS:1,1,1 sys:1,1,1',
+  5: 'triSeq:2,2,2 seqPQ:2,2,3 seqK:2,2,2 coef:2,3,3 copr:2,2,3 remN:2,1,1 prop:2,1,1 sqEq:2,2,2 sys2:2,2,3 sumProd:1,2,1 quadPQ:2,2,2 cubicP:1,2,2 fracPct:2,1,1 repF3:2,2,2 baseAB:1,2,2 sq1:2,2,2 yr17:2,2,1 sqArea:2,1,1 multCount:1,2,2 digitK:2,2,3 units:1,2,1 ndiv:2,2,2 absEq:1,2,2 cbrtE:2,2,2 expAdd:1,2,2 pctMore:2,2,2 midpt:2,1,1 perfQ:1,1,1 m1111:2,2,1 comp:1,1,1 mixGen:1,1,2 slope:2,1,1 slopeK:0,1,2 m101:2,1,1 setN:1,1,1 cube1:1,1,1 dsq:1,1,1 fsum:1,1,1 geoMean:1,1,1 sumDif:1,2,3 remC:1,2,2 sq1k:2,2,2 interSeq:1,1,2 cntInt:0,1,1 expK:2,1,1 digitB:1,1,1 pctPct:0,2,1 setN:2,2,1 baseFrom10:1,1,1 repMul:1,1,1 absEq:1,1,1 rootsSq:1,1,1 surdM:1,2,2 diffQ:1,1,1 recip:2,2,2 repF:1,1,1',
+  6: 'sqPair:3,3,3 cons2:2,1,1 dsq2:2,2,2 m111:2,1,1 m1111:2,2,1 m13:2,2,3 near100:3,1,1 sq3:1,2,3 cu3:0,1,2 m251:1,2,3 midpt:2,2,2 reflect:2,1,2 expEq:1,1,1 nCr2:2,1,1 vary:2,1,1 vary2:2,2,2 baseOp:2,3,3 baseSub:2,2,2 coef:1,1,1 binS:1,1,1 cplx:2,2,2 cplxI:1,2,2 rem2:1,1,1 remPow2:2,2,3 mn:2,2,2 polyN:2,2,2 pyth:2,3,3 polyAng:2,3,2 intFrac:2,2,2 surdP:1,2,2 absLe:2,2,2 expX:2,2,2 work:2,2,1 sumAP:2,1,1 cubicP:1,2,2 cubic2:1,2,2 quadSq:0,1,3 distPt:0,1,1 ratExp:2,2,2 perp:1,1,1 diag:2,1,1 repSum:1,1,1 dice:1,2,2 fib:1,1,1 circ:1,1,1 scale:1,1,2 subsets:2,1,0 axis:2,1,1 sys2:1,1,1 diffQ:4,3,3 kMul:3,3,3 remC:2,3,3 kSq:1,2,2 mulNear:1,2,2 factQ:1,2,2 pctLess:1,2,2 cplxS:0,1,1 triTele:0,1,1',
+  7: 'logS:3,2,2 logB:2,2,2 logF:2,2,1 prob:2,1,1 dice:2,2,3 odds:1,2,3 coins:1,2,1 remPow:3,3,3 focus:2,2,2 vertex:1,1,1 fib:2,3,3 binC:3,3,3 cplx:2,1,1 cplxA:1,1,1 cplxP:0,1,2 geo:2,1,1 geoF:1,2,3 tele:1,2,3 triIneq:2,2,2 digSum:1,1,2 baseAB:2,2,2 radDeg:1,2,1 chairs:2,1,1 circ:1,1,2 seqK:2,2,2 sqPair:1,1,1 diag:2,1,1 polyN:1,2,2 polyS:2,1,1 intFrac2:1,2,2 surdS:2,2,2 harm:1,1,1 altSq:0,1,1 copr:0,1,2 apN:2,1,0 unitHard:1,2,2 rdiv:0,1,2 pyth:1,1,1 expEq2:2,2,2 factoN:1,1,1 sqrtEq:2,2,1 ineqS:1,1,2 scale:1,1,1 nPr:1,1,1 diffQ:2,1,2 remBase:3,3,3 triTele:3,3,2 nestR:2,1,1 expB:2,1,1 pctLess:1,2,2 fibMiss:1,2,3 cplxD:1,2,3 cplxS:1,2,2 surdM:1,2,1 factQ:1,1,1 mulNear:1,2,2',
+  8: 'trigV:3,3,3 trigInv:1,2,3 trigCo:1,2,1 trigCsc:1,1,1 amp:2,2,2 gint:3,2,3 det:2,2,2 detR:1,1,2 matE:3,2,3 vec:2,2,3 compos:1,1,1 composL:3,3,2 baseDec:3,3,3 baseRep:2,2,3 baseD10:2,2,2 polar:3,2,3 remTh:3,2,2 remThF:0,2,3 harm:1,2,2 harmC:2,2,3 cubeV:2,1,1 cone:2,2,2 prism:1,1,1 temp:2,2,0 baseAB:2,2,2 radDeg:2,2,1 xyF:2,1,2 xy3:2,2,2 nPr:1,2,2 chairs:2,2,1 polyS:2,2,2 baseSq:1,2,2 cplxP:1,1,2 expEq2:1,2,2 congP:0,1,1 invAB:0,1,1 quadSq:0,2,2 facto:1,1,1 dice:1,1,1 expXY:1,2,2 det3:3,1,1 detAB:1,1,3 matK:1,3,2 cofQ:1,3,2 logMix:1,1,3 nestR:2,1,1 expB:1,2,1 cplxD:1,2,1 triCon:0,1,2 baseB:0,1,1',
+  9: 'limI:3,3,3 limR:2,2,2 der:3,3,3 derC:1,2,3 tanS:3,2,2 integ:3,3,2 integH:0,2,3 areaB:1,2,2 cong:3,3,2 invF:3,3,2 invAB:1,2,3 anti:2,1,1 crit:2,2,3 maxV:1,2,2 asym:2,2,2 round10:2,2,2 repPow:2,2,2 baseRep:2,2,2 baseRep2:0,1,3 powProd:2,1,0 cu3:1,1,3 m101:2,2,0 m13:1,2,3 seqK:2,2,2 expXY:2,2,2 focus:0,1,2 polar:0,1,2 unitHard:1,2,2 perm:1,1,1 xy3:1,1,1 rdiv:0,1,1 trigInv:0,1,1 composL:1,2,1 fogInv:1,1,1 cubes4:1,1,1 ellipse:1,1,1 remPow:0,1,2 integH:2,2,1 trigDD:1,3,3 interSeq:3,3,3 domR:2,1,2 circE:2,2,1 dirX:2,3,3 kMul:1,2,2 mulNear:2,1,1 baseB:0,2,1 diagPar:0,1,2 cubicP:0,1,1',
+};
+const STAR = {
+  10: 'sAdd:3,2,1 sMix:2,2,2 sMul:2,3,3', 20: 'sMul:2,1,1 sDiv:3,3,3 s2Mul:2,2,2 sSqP:1,2,2 sSqSq:1,1,2', 30: 'sKR:2,2,3 sRtRt:1,1,1 sSqM:0,1,1 sSqrt:3,2,2 sDiv:3,3,3 sSqSq:1,1,2',
+  40: 'sSqrt:1,1,1 sTri:2,2,2 sCirc:1,1,2 sCbrt:4,4,2 sPowF:0,2,1 sRootN:1,1,2', 50: 'sVara:1,1,1 sDiv:2,1,2 sCube:0,1,0 sCyc:2,2,2 sSum2:1,2,2 sCbrt:1,2,2 sTri:1,1,1',
+  60: 'sCbrt:2,1,1 sPow:1,2,2 sRoots:1,1,1 sPowF:2,2,1 sRepSq:1,1,2 sPi:0,1,2 sCoP:1,1,2', 70: 'sMile:2,1,0 sMph:3,2,2 sInGal:1,2,2 sCone:1,2,2 sCbrt:0,1,1 sSphere:1,1,1 sHemi:0,1,2 sPowF:0,1,0', 80: 'sRep:2,2,2 sPct:1,1,2 sCube:1,1,2 sLn:0,1,1 sRad:1,1,1 sVara:1,2,3 sRt4:1,1,2 sMph:1,0,0' };
+
+const LEVELS = {
+  V: { name: 'VCM level 1', title: 'Practice test: VCM level 1', h: 0 }, W: { name: 'VCM level 2', title: 'Practice test: VCM level 2', h: 1 },
+  D: { name: 'District', title: 'Practice test: District', h: 1, u: 0 }, R: { name: 'Regional', title: 'Practice test: Regional', h: 2, u: 1 }, S: { name: 'State', title: 'Practice test: State', h: 3, u: 2 } };
+
+const ok = p => { if (!p || !p[1]) return false; const [q, a] = p; if (a.k === '*') return a.v > 60 && a.v < 5e8;
+  if (a.k === 's') return a.v.length < 13; const { n, d, form } = a; if (![n, d].every(Number.isSafeInteger) || d < 1 || d > 20000) return false;
+  if (q.includes('$ ___')) return 100 % d === 0;
+  if (form === 'mixed') return d > 1 && n > d; if (q.includes('proper fraction') && !q.includes('improper')) return d > 1 && Math.abs(n) < d; if (q.includes('improper')) return d > 1 && n > d;
+  return form === 'frac' ? d > 1 || q.includes('Which is') || q.includes('odds') : true; };
+const fix = (t, p) => { if (p[0].includes('$ ___')) p[1].money = true; return { t, q: p[0], a: p[1] }; };
+const make = t => { for (let i = 0; i < 400; i++) { const p = G[t](); if (ok(p)) return fix(t, p); } throw Error('cannot build ' + t); };
+const wpick = (list, used) => { const c = list.filter(([t, w]) => w > 0 && !used.has(t)); const s = c.reduce((a, x) => a + x[1], 0); let r = rnd() * s; for (const [t, w] of c) if ((r -= w) <= 0) return t; return c.at(-1)?.[0]; };
+const table = (s, u) => s.split(' ').map(x => { const [t, w] = x.split(':'); return [t, +w.split(',')[u]]; });
+
+function build(level, code) {
+  const L = LEVELS[level]; rnd = seedRng(`${VERSION}/${level}/${code}`); h = L.h; Y = ri(2024, 2029); K = K2 = 0;
+  const used = new Set(), out = [];
+  if (L.u === undefined) {
+    // later repeats of a type are fine only when a slot has nothing else left
+    VCM.replace(/\n/g, '|').split('|').forEach((s, i) => { const c = s.replace('*', '').split(' ').filter(t => allowed(t, i + 1)), free = c.filter(t => !used.has(t)); const t = pick(free.length ? free : c); used.add(t); out.push(make(t)); });
+  } else {
+    do { K = ri(204, 598); K2 = K + ri(1, 9) * pick([1, 1, 10]); } while (K % 10 === 0 || K2 % 10 === 0);
+    const bands = { 1: [1, 5], 2: [6, 9], 3: [11, 19], 4: [21, 29], 5: [31, 39], 6: [41, 49], 7: [51, 59], 8: [61, 69], 9: [71, 79] };
+    for (const b in bands) { const l = table(UIL[b], L.u); for (let i = bands[b][0]; i <= bands[b][1]; i++) { const t = wpick(l.filter(x => allowed(x[0], i)), used); used.add(t); out[i - 1] = make(t); } }
+    for (const s in STAR) { const t = wpick(table(STAR[s], L.u).filter(x => allowed(x[0], +s)), used); used.add(t); out[s - 1] = make(t); }
+    if (rnd() < .6) { const k = pick(Object.keys(TRI)), [lo, hi] = TRI_AT[k]; let i = ri(lo, hi); const at = i % 10; if (at === 0) i++; if (i % 10 > 7) i -= 2; TRI[k]().forEach((p, j) => { out[i - 1 + j] = fix('tri-' + k, p); }); }
+  }
+  return out.map((p, i) => ({ ...p, n: i + 1 }));
+}
+/* ---------- answers ---------- */
+const fin = d => { while (d % 2 === 0) d /= 2; while (d % 5 === 0) d /= 5; return d === 1; };
+const decStr = (n, d) => { const s = (n / d).toFixed(10).replace(/0+$/, '').replace(/\.$/, ''); return s; };
+const show = a => { if (a.k === '*') return `${Math.ceil(a.v * .95 - 1e-9).toLocaleString('en-US')} to ${Math.floor(a.v * 1.05 + 1e-9).toLocaleString('en-US')}`; if (a.k === 's') return a.v;
+  const { n, d, form } = a, s = n < 0 ? '−' : '', N = Math.abs(n); if (a.money) return s + (N / d).toFixed(2); if (d === 1) return s + N; const im = `${s}${N}/${d}`, mi = N > d ? `${s}${Math.floor(N / d)} ${N % d}/${d}` : '', de = fin(d) && decStr(n, d).length < 10 ? decStr(n, d).replace('-', '−') : '';
+  return form === 'mixed' ? mi : form === 'frac' ? im : form === 'dec' ? de : [im, mi, de].filter(Boolean).join(' or '); };
+const parse = s => { s = s.trim().replace(/[−–—]/g, '-').replace(/[$,%°]/g, '').replace(/\s*\/\s*/g, '/').replace(/\s+/g, ' ').replace(/^- /, '-'); let x;
+  if (x = s.match(/^(-?)(\d+)$/)) return { t: 'int', n: +(x[1] + x[2]), d: 1 };
+  if (x = s.match(/^(-?)(\d*)\.(\d+)$/)) { const d = 10 ** x[3].length; return x[3].length > 12 ? null : { t: 'dec', n: (x[1] ? -1 : 1) * (+x[2] * d + +x[3]), d }; }
+  if (x = s.match(/^(-?)(\d+)\/(\d+)$/)) return +x[3] ? { t: 'frac', n: (x[1] ? -1 : 1) * +x[2], d: +x[3] } : null;
+  if (x = s.match(/^(-?)(\d+)[ -](\d+)\/(\d+)$/)) { const [w, a, b] = [+x[2], +x[3], +x[4]]; return a && a < b && w ? { t: 'mixed', n: (x[1] ? -1 : 1) * (w * b + a), d: b, fn: a } : null; } return null; };
+const check = (a, s) => { if (a.k === 's') { const c = x => x.toUpperCase().replace(/[\s,]/g, ''); return c(s) === a.v; } const p = parse(s); if (!p) return false;
+  if (a.k === '*') return p.t === 'int' && Math.abs(p.n - a.v) <= Math.abs(a.v) * .05 + 1e-9;
+  if (p.n * a.d !== a.n * p.d) return false; if (p.t === 'frac' && (p.d === 1 || gcd(p.n, p.d) > 1) || p.t === 'mixed' && gcd(p.fn, p.d) > 1) return false;
+  if (a.form === 'any' || a.d === 1) return true; return p.t === a.form; };
+const grade = (test, res) => { let last = 0, right = 0; const m = test.map((p, i) => { const s = (res[i] || '').trim(); if (s) last = i + 1; return s ? check(p.a, s) ? 1 : -1 : 0; }); m.forEach((x, i) => { if (i < last && x === 1) right++; }); const wrong = m.filter(x => x === -1).length, skip = last - right - wrong; return { marks: m, last, right, wrong, skip, score: 5 * last - 9 * (wrong + skip) }; };
+return { build, check, show, grade, parse, LEVELS, VERSION, G, TRI, UIL, STAR, VCM, CHART, section, allowed, _set: (r, hh, y, k = 0, k2 = 0) => { rnd = r; h = hh; Y = y; K = k; K2 = k2; }, make, seedRng, ok };
+})();
+if (typeof module !== 'undefined') module.exports = NS;
+
+</script>
+<script>
+{
+const $ = i => document.getElementById(i), T = 600000;
+const CARD = { V: ['Like VCM 1, 2 and 3', '35 × 46'], W: ['Like VCM 4 and later', '2025 × 17'], D: ['UIL district', '53^{2} + 57^{2}'], R: ['UIL regional', '10\\f{5}{7} × 10\\f{2}{7}'], S: ['UIL state', '\\c{140608}'] };
+const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('ns.' + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('ns.' + k, JSON.stringify(v)); } catch {} }, del: k => { try { localStorage.removeItem('ns.' + k); } catch {} } };
+const touch = matchMedia('(pointer:coarse)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+/* question markup to HTML */
+const html = (s, blank) => { let i = 0;
+  const grp = () => { let d = 0, a = i; for (; i < s.length; i++) { if (s[i] === '{') d++; if (s[i] === '}' && !--d) { i++; return s.slice(a + 1, i - 1); } } return ''; };
+  let o = ''; while (i < s.length) {
+    if (s.startsWith('___', i)) { i += 3; o += blank; }
+    else if (s[i] === '\\') { const n = s.slice(i + 1).match(/^[a-z]+/)[0]; i += n.length + 1; const a = grp();
+      if (n === 'f') o += `<span class="f"><span>${html(a)}</span><span>${html(grp())}</span></span>`;
+      else if (n === 'r') o += `<span class="nb">√<span class="rt">${html(a)}</span></span>`;
+      else if (n === 'c') o += `<span class="nb"><span class="ix">3</span> √<span class="rt">${html(a)}</span></span>`;
+      else if (n === 'lim') o += `<span class="big"><i style="font-size:1.5em">lim</i><span>${html(a)}</span></span> `;
+      else if (n === 'int' || n === 'sum') o += `<span class="big"><span>${html(grp())}</span><i>${n === 'int' ? '∫' : '∑'}</i><span>${html(a)}</span></span>`;
+      else o += `<span class="mt ${n === 'mat' ? 'm' : ''}"${n === 'dett' ? ' style="grid-template-columns:repeat(3,auto)"' : ''}>${a.split(/[;,]/).map(x => `<span>${html(x)}</span>`).join('')}</span>`; }
+    else if ((s[i] === '^' || s[i] === '_') && s[i + 1] === '{') { const t = s[i] === '^' ? 'sup' : 'sub'; i++; o += `<${t}>${html(grp())}</${t}>`; }
+    else o += esc(s[i++]); } return o; };
+const pages = f => [[0, 40], [40, 80]].map(([a, b]) => `<section class="pg sheet">${cur.t.slice(a, b).map((p, j) => f(p, a + j)).join('')}</section>`).join('');
+const num = p => `<b>${p.n % 10 ? '' : '*'}(${p.n})</b>`;
+
+let cur = null, tick = 0, lvl = LS.get('level', 'V'), hist = LS.get('hist', []), store = null, armed = 0;
+if (!NS.LEVELS[lvl]) lvl = 'V';
+const show = v => { for (const m of ['home', 'test', 'result']) $(m).hidden = m !== v; scrollTo(0, 0); };
+const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const newCode = () => Array.from({ length: 5 }, () => '23456789ABCDEFGHJKMNPQRSTVWXYZ'[Math.floor(Math.random() * 30)]).join('');
+
+/* home */
+const drawLevels = () => { $('levels').innerHTML = Object.entries(NS.LEVELS).map(([k, l]) => { const b = hist.filter(x => x.level === k).map(x => +x.score); return `<label for="lv-${k}"><input type="radio" name="lv" id="lv-${k}" value="${k}"${k === lvl ? ' checked' : ''}><b>${l.name}</b><small>${CARD[k][0]}</small><em aria-hidden="true">${html(CARD[k][1])}</em><i>${b.length ? 'Best ' + String(Math.max(...b)).replace('-', '−') : 'Not taken yet'}</i></label>`; }).join(''); };
+const cover = () => $('ctitle').textContent = NS.LEVELS[lvl].title;
+$('levels').onchange = e => { lvl = e.target.value; LS.set('level', lvl); cover(); };
+for (const k of ['ink', 'hide']) { $('o-' + k).checked = LS.get(k, false); $('o-' + k).onchange = e => LS.set(k, e.target.checked); }
+const drawHist = () => { drawLevels(); const l = hist.filter(x => NS.LEVELS[x.level]).sort((a, b) => b.ts - a.ts);
+  if (!l.length) { $('hist').innerHTML = '<p style="margin-top:12px">No tests finished yet. Your scores will be listed here with the marked test.</p>'; return; }
+  $('hist').innerHTML = `<table><thead><tr><th>Level</th><th>Score</th><th class="hd">Right / wrong / skipped</th><th>Date</th><th></th></tr></thead><tbody>${l.slice(0, 60).map(x => `<tr><td>${NS.LEVELS[x.level].name}</td><td class="s">${String(+x.score).replace('-', '−')}</td><td class="hd">${+x.right} / ${+x.wrong} / ${+x.skip}</td><td>${new Date(+x.ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</td><td><button data-see="${esc(x.id)}">Review</button> <button data-rm="${esc(x.id)}" aria-label="Remove this score">Remove</button></td></tr>`).join('')}</tbody></table>`; };
+$('hist').onclick = e => { const b = e.target.closest('button'); if (!b) return; const x = hist.find(h => h.id === (b.dataset.see || b.dataset.rm)); if (!x) return;
+  if (b.dataset.see) { cur = { level: x.level, code: x.code, ans: { ...x.ans }, t: NS.build(x.level, x.code), old: x.v !== NS.VERSION, rec: x }; result(); }
+  else if (b.dataset.sure) { hist = hist.filter(h => h !== x); LS.set('hist', hist); store?.del(x.id); drawHist(); } else { b.dataset.sure = 1; b.textContent = 'Sure?'; } };
+$('start').onclick = () => begin(lvl, newCode());
+$('codef').onsubmit = e => { e.preventDefault(); const m = $('code').value.toUpperCase().trim().match(/^([VWDRS])\s*-?\s*([0-9A-Z]{3,8})$/); $('cerr').textContent = m ? '' : 'That code does not look right. Codes look like D-7K3QF.'; if (m) { $('code').value = ''; begin(m[1], m[2]); } };
+
+function begin(level, code) { cur = { level, code, ans: {}, end: Date.now() + T, ink: $('o-ink').checked, hide: $('o-hide').checked }; save(); run(); }
+const save = () => LS.set('run', { level: cur.level, code: cur.code, ans: cur.ans, end: cur.end, ink: cur.ink, hide: cur.hide, at: cur.at || 0 });
+function run() { cur.t = NS.build(cur.level, cur.code); $('paper').innerHTML = pages((p, i) => `<div class="q" id="q${i}">${num(p)}<div>${html(p.q.replace(/ = ___/, '\u00a0=\u00a0___'), `<input id="a${i}" data-i="${i}" aria-label="Answer ${p.n}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" inputmode="${touch ? 'none' : 'text'}" maxlength="24" value="${esc(cur.ans[i] || '')}">`)}</div></div>`);
+  $('pad').hidden = !touch; $('paper').classList.toggle('padded', touch); armed = 0; $('done').textContent = 'Hand in'; show('test'); prog(); clock(); clearInterval(tick); tick = setInterval(clock, 250); go(cur.at || 0); }
+function clock() { const left = cur.end - Date.now(); $('clock').innerHTML = cur.hide ? 'Clock' : mmss(left) + '<small>left</small>'; $('test').classList.toggle('low', !cur.hide && left <= 60000); $('left').firstElementChild.style.width = cur.hide ? '0' : Math.max(0, left / T * 100) + '%'; if (left <= 0) finish(); }
+const prog = () => { const k = Object.keys(cur.ans).map(Number), last = Math.max(-1, ...k) + 1; $('prog').textContent = `${NS.LEVELS[cur.level].name}, ${k.length} answered${last > k.length ? `, ${last - k.length} skipped` : ''}`; };
+const go = i => { const e = $('a' + Math.max(0, Math.min(79, i))); if (!e) return; e.focus({ preventScroll: true }); e.closest('.q').scrollIntoView({ block: touch ? 'nearest' : 'center' }); };
+const put = (e, v) => { const i = e.dataset.i; if (v.trim()) cur.ans[i] = v; else delete cur.ans[i]; cur.at = +i; prog(); save(); };
+$('paper').addEventListener('input', e => put(e.target, e.target.value));
+$('paper').addEventListener('focusout', e => { if (cur?.ink && e.target.value?.trim() && document.hasFocus()) { e.target.readOnly = true; e.target.classList.add('ink'); } });
+$('paper').addEventListener('keydown', e => { const i = +e.target.dataset.i; if (e.key === 'Enter' || e.key === 'ArrowDown') { e.preventDefault(); go(i + (e.shiftKey ? -1 : 1)); } else if (e.key === 'ArrowUp') { e.preventDefault(); go(i - 1); } });
+$('clock').onclick = () => { cur.hide = !cur.hide; save(); clock(); };
+$('done').onclick = () => { if (armed) return finish(); armed = 1; $('done').textContent = 'Tap again to finish'; setTimeout(() => { armed = 0; $('done').textContent = 'Hand in'; }, 3500); };
+$('pad').innerHTML = [...'789<456−123/0. >'].map(k => `<button type="button" data-k="${k}"${k === '>' ? ' class="go"' : ''} aria-label="${{ '<': 'Delete', '>': 'Next problem', ' ': 'Space', '−': 'Minus', '/': 'Fraction bar', '.': 'Decimal point' }[k] || k}">${{ '<': '⌫', '>': 'Next', ' ': '<span style="font-size:16px">space</span>' }[k] || k}</button>`).join('');
+$('pad').addEventListener('pointerdown', e => { e.preventDefault(); const b = e.target.closest('button'); if (!b) return; let a = document.activeElement; if (!a?.dataset?.i || a.tagName !== 'INPUT') { go(cur.at || 0); a = document.activeElement; } const k = b.dataset.k;
+  if (k === '>') return go(+a.dataset.i + 1); if (a.readOnly) return; let s = a.selectionStart ?? a.value.length, z = a.selectionEnd ?? s; if (k === '<') { if (s === z) s = Math.max(0, s - 1); a.setRangeText('', s, z, 'end'); } else if (a.value.length < 24) a.setRangeText(k, s, z, 'end'); put(a, a.value); });
+$('pad').addEventListener('click', e => { if (e.detail === 0) e.target.closest('button')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); });
+
+function finish() { clearInterval(tick); if (!cur || $('test').hidden && !cur.end) return; LS.del('run'); const g = NS.grade(cur.t, cur.ans); const x = { id: Date.now().toString(36) + cur.code, level: cur.level, code: cur.code, v: NS.VERSION, ts: Math.min(Date.now(), cur.end), score: g.score, right: g.right, wrong: g.wrong, skip: g.skip, last: g.last, ans: { ...cur.ans } };
+  if (g.last) { hist.push(x); LS.set('hist', hist); store?.put(x); drawHist(); } cur.end = 0; result(); }
+function result() { const g = cur.old ? { ...cur.rec, marks: [] } : NS.grade(cur.t, cur.ans); $('rname').textContent = `${NS.LEVELS[cur.level].name}, test code ${cur.level}-${cur.code}`; $('rscore').textContent = String(g.score).replace('-', '−');
+  $('rcalc').textContent = g.last ? `5 × ${g.last} attempted − 9 × ${g.wrong + g.skip} missed (${g.wrong} wrong, ${g.skip} skipped)` : 'No answers were entered.';
+  $('rbars').innerHTML = cur.old ? '' : [0, 20, 40, 60].map(a => { const m = g.marks.slice(a, a + 20), r = m.filter(x => x === 1).length, w = m.filter((x, i) => x !== 1 && a + i < g.last).length; return `<div class="row"><b>${a + 1}–${a + 20}</b><div class="tr"><i style="width:${r * 5}%"></i><i class="x" style="width:${w * 5}%"></i></div><span>${r} right, ${w} missed</span></div>`; }).join('');
+  draw(false); show('result'); }
+function draw(only) { const g = NS.grade(cur.t, cur.ans); $('filt').setAttribute('aria-pressed', only); $('filt').textContent = only ? 'Show all 80' : 'Only wrong and skipped';
+  if (cur.old) { $('marked').innerHTML = '<p style="padding-block:20px">The generator has changed since you took this test, so its questions can no longer be shown.</p>'; return; }
+  const cell = (p, i) => { const m = g.marks[i], late = i >= g.last; if (only && (m === 1 || late)) return ''; const blank = `<span class="given">${esc(cur.ans[i] || '') || '&nbsp;'}</span>${m === 1 ? '' : ` <span class="${late ? 'un' : 'key'}">${esc(NS.show(p.a))}</span>`}`; return `<div class="q ${m === 1 ? '' : late ? 'late' : m ? 'bad' : 'skip'}">${num(p)}<div>${html(p.q, blank)}</div></div>`; };
+  $('marked').innerHTML = only ? `<section class="sheet">${cur.t.map(cell).join('') || '<p>Nothing missed.</p>'}</section>` : pages(cell); }
+$('filt').onclick = () => draw($('filt').getAttribute('aria-pressed') !== 'true');
+$('again').onclick = () => begin(cur.level, newCode()); $('retake').onclick = () => begin(cur.level, cur.code); $('back').onclick = () => { cur = null; drawHist(); show('home'); };
+
+cover(); drawHist();
+const r = LS.get('run', null); if (r && NS.LEVELS[r.level] && r.code) { cur = r; if (r.end > Date.now()) run(); else { cur.t = NS.build(r.level, r.code); finish(); } }
+
+(async () => { try { const [db, user] = await Promise.all([window.claude?.use('db'), window.claude?.use('user')]); if (!db || !user) return; const id = await user.id(); if (!id) return; const col = 'data/users/' + id, ref = k => db.doc(col + '/' + k);
+  const put = async x => { try { const { up, ...d } = x; await ref(x.id).set(d); x.up = 1; LS.set('hist', hist); } catch {} }; store = { put, del: k => ref(k).delete().catch(() => {}) };
+  const s = await db.collection(col).get(); const seen = new Map(s.docs.map(d => [d.id, d.data()])); if (!s.metadata?.fromCache) hist = hist.filter(x => !x.up || seen.has(x.id));
+  for (const [k, d] of seen) if (d.level && !hist.some(x => x.id === k)) hist.push({ ...d, id: k, up: 1 }); LS.set('hist', hist); drawHist(); for (const x of hist) if (!x.up) await put(x); } catch {} })();
+}
+</script>
+</body>
+</html>
